@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'features/auth/presentation/pages/login_page.dart';
+import 'features/splash/presentation/pages/splash_screen.dart';
 import 'core/di/injection_container.dart' as di;
 import 'features/auth/domain/repositories/auth_repository.dart';
 
@@ -17,10 +18,14 @@ class AppRouter {
 
   static final router = GoRouter(
     navigatorKey: _rootNavigatorKey,
-    initialLocation: '/',
+    initialLocation: '/splash',
     redirect: (context, state) async {
-      final isLoggedIn = await di.sl<AuthRepository>().isLoggedIn();
       final loc = state.matchedLocation;
+
+      // Splash স্ক্রিন ৫ সেকেন্ড দেখাবে — redirect করবে না।
+      if (loc == '/splash') return null;
+
+      final isLoggedIn = await di.sl<AuthRepository>().isLoggedIn();
       final goingToLogin = loc == '/login';
 
       // লগইন করা না থাকলে — শুধু login পেজে যেতে দাও
@@ -41,6 +46,11 @@ class AppRouter {
     },
     debugLogDiagnostics: true, // এটি অন করলে কনসোলে এররটি লাল রঙে দেখা যাবে
     routes: [
+      GoRoute(
+        name: 'splash',
+        path: '/splash',
+        builder: (context, state) => const SplashScreen(),
+      ),
       GoRoute(
         name: 'home',
         path: '/',
