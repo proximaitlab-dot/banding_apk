@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../../../core/constants/student_route_list.dart';
 import '../../../../../core/di/injection_container.dart';
 import '../../../../../core/theme/colors.dart';
 import '../../../../../core/widgets/app_bottom_nav.dart';
-import '../../../../../core/widgets/app_back_button.dart';
+import '../../../../../core/widgets/blue_app_bar.dart';
 import '../../domain/entities/live_class_item.dart';
 import '../bloc/live_class_bloc.dart';
 import '../bloc/live_class_event.dart';
@@ -20,10 +22,13 @@ class LiveClassPage extends StatelessWidget {
       create: (_) => sl<LiveClassBloc>()..add(LoadLiveClasses()),
       child: Scaffold(
         backgroundColor: AppColors.background,
-        appBar: AppBar(
-          title: const Text('Live Class'),
-          leading: const AppBackButton(),
-        ),
+        appBar: blueAppBar(context, 'Live Class', actions: [
+          IconButton(
+            icon: const Icon(Icons.calendar_month_rounded, color: Colors.white),
+            onPressed: () =>
+                context.pushNamed(StudentRouteList.class_schedule.name),
+          ),
+        ]),
         body: const _LiveClassView(),
         bottomNavigationBar: const AppBottomNav(),
       ),
@@ -36,266 +41,290 @@ class _LiveClassView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<LiveClassBloc, LiveClassState>(
-      builder: (context, state) {
-        if (state is LiveClassLoading || state is LiveClassInitial) {
-          return const Center(child: CircularProgressIndicator());
-        }
-        if (state is LiveClassError) {
-          return _errorView(context, state.message);
-        }
-        if (state is LiveClassLoaded) {
-          if (state.classes.isEmpty) {
-            return _emptyView();
-          }
-          return RefreshIndicator(
-            color: AppColors.primary,
-            onRefresh: () async =>
-                context.read<LiveClassBloc>().add(LoadLiveClasses()),
-            child: ListView.separated(
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.all(18),
-              itemCount: state.classes.length,
-              separatorBuilder: (_, __) => const SizedBox(height: 14),
-              itemBuilder: (_, i) => _LiveClassCard(item: state.classes[i]),
+    return Column(
+      children: [
+        _tabs(context),
+        Expanded(
+          child: BlocBuilder<LiveClassBloc, LiveClassState>(
+            builder: (context, state) {
+              if (state is LiveClassLoading || state is LiveClassInitial) {
+                return const Center(child: CircularProgressIndicator());
+              }
+              if (state is LiveClassError) {
+                return _errorView(context, state.message);
+              }
+              if (state is LiveClassLoaded) {
+                if (state.classes.isEmpty) return _emptyView();
+                final featured = state.classes.first;
+                final rest = state.classes.skip(1).toList();
+                return RefreshIndicator(
+                  color: AppColors.primary,
+                  onRefresh: () async =>
+                      context.read<LiveClassBloc>().add(LoadLiveClasses()),
+                  child: ListView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+                    children: [
+                      _FeaturedCard(item: featured),
+                      if (rest.isNotEmpty) ...[
+                        const SizedBox(height: 18),
+                        Row(
+                          children: [
+                            const Text('Upcoming Classes',
+                                style: TextStyle(
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w800,
+                                    color: AppColors.ink)),
+                            const Spacer(),
+                            Text('See All',
+                                style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w700,
+                                    color: AppColors.primary)),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        ...rest.map((e) => Padding(
+                              padding: const EdgeInsets.only(bottom: 12),
+                              child: _MiniCard(item: e),
+                            )),
+                      ],
+                    ],
+                  ),
+                );
+              }
+              return const SizedBox.shrink();
+            },
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _tabs(BuildContext context) {
+    return Container(
+      color: AppColors.background,
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              children: const [
+                Text('Upcoming',
+                    style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.primary)),
+                SizedBox(height: 8),
+                SizedBox(
+                  height: 3,
+                  width: 80,
+                  child: DecoratedBox(
+                      decoration: BoxDecoration(color: AppColors.primary)),
+                ),
+              ],
             ),
-          );
-        }
-        return const SizedBox.shrink();
-      },
+          ),
+          Expanded(
+            child: GestureDetector(
+              onTap: () =>
+                  context.push(StudentRouteList.record_class.route),
+              child: const Column(
+                children: [
+                  Text('Recorded',
+                      style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.muted)),
+                  SizedBox(height: 11),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
   Widget _emptyView() => ListView(
-    children: [
-      const SizedBox(height: 120),
-      Icon(Icons.videocam_off_rounded, size: 56, color: const Color(0xFFCBD5E1)),
-      const SizedBox(height: 12),
-      const Center(
-        child: Text(
-          'No live class available',
-          style: TextStyle(
-            color: Color(0xFF94A3B8),
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-      ),
-    ],
-  );
-
-  Widget _errorView(BuildContext context, String message) => Center(
-    child: Padding(
-      padding: const EdgeInsets.all(24),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          const Icon(
-            Icons.error_outline_rounded,
-            color: AppColors.danger,
-            size: 56,
-          ),
-          const SizedBox(height: 14),
-          Text(
-            message,
-            textAlign: TextAlign.center,
-            style: const TextStyle(color: AppColors.muted),
-          ),
-          const SizedBox(height: 18),
-          ElevatedButton.icon(
-            onPressed: () =>
-                context.read<LiveClassBloc>().add(LoadLiveClasses()),
-            icon: const Icon(Icons.refresh_rounded),
-            label: const Text('Try Again'),
+        children: const [
+          SizedBox(height: 110),
+          Icon(Icons.videocam_off_rounded, size: 56, color: Color(0xFFCBD5E1)),
+          SizedBox(height: 12),
+          Center(
+            child: Text('No live class available',
+                style: TextStyle(
+                    color: Color(0xFF94A3B8), fontWeight: FontWeight.w600)),
           ),
         ],
-      ),
-    ),
-  );
+      );
+
+  Widget _errorView(BuildContext context, String message) => Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Icon(Icons.error_outline_rounded,
+                  color: AppColors.danger, size: 56),
+              const SizedBox(height: 14),
+              Text(message,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: AppColors.muted)),
+              const SizedBox(height: 18),
+              ElevatedButton.icon(
+                onPressed: () =>
+                    context.read<LiveClassBloc>().add(LoadLiveClasses()),
+                icon: const Icon(Icons.refresh_rounded),
+                label: const Text('Try Again'),
+              ),
+            ],
+          ),
+        ),
+      );
 }
 
-class _LiveClassCard extends StatelessWidget {
+String _fmtTime(String raw) {
+  if (raw.isEmpty) return '';
+  try {
+    final d = DateTime.parse(raw).toLocal();
+    final h = d.hour % 12 == 0 ? 12 : d.hour % 12;
+    final m = d.minute.toString().padLeft(2, '0');
+    final ap = d.hour < 12 ? 'AM' : 'PM';
+    return '${d.day} ${_mon(d.month)}, $h:$m $ap';
+  } catch (_) {
+    return raw;
+  }
+}
+
+String _mon(int m) => const [
+      '', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+    ][m];
+
+Future<void> _join(BuildContext context, String url) async {
+  if (url.isEmpty) return;
+  final uri = Uri.tryParse(url);
+  if (uri == null) return;
+  try {
+    await launchUrl(uri, mode: LaunchMode.externalApplication);
+  } catch (_) {}
+}
+
+class _FeaturedCard extends StatelessWidget {
   final LiveClassItem item;
-  const _LiveClassCard({required this.item});
-
-  Color get _statusColor {
-    if (item.isLive) return AppColors.success;
-    if (item.isEnded) return AppColors.muted;
-    return AppColors.warning;
-  }
-
-  String get _statusText {
-    if (item.isLive) return 'LIVE';
-    if (item.isEnded) return 'ENDED';
-    return 'UPCOMING';
-  }
-
-  String _formatTime() {
-    if (item.startTime.isEmpty) return '';
-    try {
-      final d = DateTime.parse(item.startTime).toLocal();
-      final h = d.hour % 12 == 0 ? 12 : d.hour % 12;
-      final m = d.minute.toString().padLeft(2, '0');
-      final ap = d.hour < 12 ? 'AM' : 'PM';
-      final day = d.day.toString().padLeft(2, '0');
-      final mon = d.month.toString().padLeft(2, '0');
-      return '$day/$mon/${d.year}  $h:$m $ap';
-    } catch (_) {
-      return item.startTime;
-    }
-  }
-
-  Future<void> _join(BuildContext context) async {
-    final url = item.joinUrl;
-    if (url.isEmpty) {
-      _snack(context, 'No join link for this class.');
-      return;
-    }
-    final uri = Uri.tryParse(url);
-    if (uri == null) {
-      _snack(context, 'Invalid join link.');
-      return;
-    }
-    try {
-      final ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
-      if (!ok && context.mounted) {
-        _snack(context, 'Could not open the meeting.');
-      }
-    } catch (_) {
-      if (context.mounted) _snack(context, 'Could not open the meeting.');
-    }
-  }
-
-  void _snack(BuildContext context, String msg) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(msg), behavior: SnackBarBehavior.floating),
-    );
-  }
+  const _FeaturedCard({required this.item});
 
   @override
   Widget build(BuildContext context) {
-    final subtitleParts = <String>[
-      if (item.className.isNotEmpty) item.className,
-      if (item.batchName.isNotEmpty) item.batchName,
-    ];
     final canJoin = !item.isEnded && item.joinUrl.isNotEmpty;
+    final title = item.subjectName.isNotEmpty ? item.subjectName : item.title;
+    final sub = item.subjectName.isNotEmpty ? item.title : '';
+    final badge = item.isLive ? 'Live' : (item.isEnded ? 'Ended' : 'Upcoming');
+    final badgeColor =
+        item.isLive ? AppColors.green : (item.isEnded ? AppColors.muted : AppColors.orange);
 
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.card,
+        color: Colors.white,
         borderRadius: BorderRadius.circular(18),
         boxShadow: [
           BoxShadow(
-            color: AppColors.ink.withOpacity(0.05),
-            blurRadius: 16,
-            offset: const Offset(0, 8),
-          ),
+              color: AppColors.ink.withOpacity(0.05),
+              blurRadius: 16,
+              offset: const Offset(0, 8)),
         ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              const Icon(Icons.event_note_rounded,
+                  color: AppColors.primary, size: 20),
+              const SizedBox(width: 8),
+              Text(_fmtTime(item.startTime),
+                  style: const TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.ink)),
+              const Spacer(),
               Container(
-                width: 46,
-                height: 46,
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
                 decoration: BoxDecoration(
-                  color: AppColors.primary.withOpacity(0.12),
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: const Icon(
-                  Icons.videocam_rounded,
-                  color: AppColors.primary,
-                  size: 22,
-                ),
-              ),
-              const SizedBox(width: 13),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      item.subjectName.isNotEmpty ? item.subjectName : item.title,
-                      style: const TextStyle(
-                        fontSize: 15,
+                    color: badgeColor, borderRadius: BorderRadius.circular(20)),
+                child: Text(badge,
+                    style: const TextStyle(
+                        fontSize: 11,
                         fontWeight: FontWeight.w800,
-                        color: AppColors.ink,
-                      ),
-                    ),
-                    if (item.subjectName.isNotEmpty && item.title.isNotEmpty) ...[
-                      const SizedBox(height: 2),
-                      Text(
-                        item.title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: AppColors.muted,
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                decoration: BoxDecoration(
-                  color: _statusColor.withOpacity(0.12),
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Text(
-                  _statusText,
-                  style: TextStyle(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w800,
-                    color: _statusColor,
-                  ),
-                ),
+                        color: Colors.white)),
               ),
             ],
           ),
           const SizedBox(height: 14),
-          if (subtitleParts.isNotEmpty)
-            _infoRow(Icons.group_rounded, subtitleParts.join('  •  ')),
-          if (_formatTime().isNotEmpty) ...[
-            const SizedBox(height: 8),
-            _infoRow(Icons.schedule_rounded, _formatTime()),
+          Text(title,
+              style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.ink)),
+          if (sub.isNotEmpty) ...[
+            const SizedBox(height: 3),
+            Text(sub,
+                style: const TextStyle(fontSize: 13, color: AppColors.muted)),
           ],
-          if (item.duration > 0) ...[
-            const SizedBox(height: 8),
-            _infoRow(Icons.timelapse_rounded, '${item.duration} min'),
-          ],
-          if (item.method == 1 && item.zoomMeetingId.isNotEmpty) ...[
-            const SizedBox(height: 8),
-            _infoRow(
-              Icons.meeting_room_rounded,
-              'ID: ${item.zoomMeetingId}'
-                  '${item.zoomPassword.isNotEmpty ? '   •   Pass: ${item.zoomPassword}' : ''}',
+          if (item.className.isNotEmpty || item.batchName.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Container(
+                  width: 24,
+                  height: 24,
+                  decoration: BoxDecoration(
+                      color: AppColors.primary.withOpacity(0.15),
+                      shape: BoxShape.circle),
+                  child: const Icon(Icons.group_rounded,
+                      size: 14, color: AppColors.primary),
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  [item.className, item.batchName]
+                      .where((e) => e.isNotEmpty)
+                      .join(' • '),
+                  style: const TextStyle(fontSize: 12, color: Color(0xFF475569)),
+                ),
+              ],
             ),
           ],
           const SizedBox(height: 16),
-          SizedBox(
-            width: double.infinity,
-            child: GestureDetector(
-              onTap: canJoin ? () => _join(context) : null,
-              child: Container(
-                height: 48,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  gradient: canJoin ? AppColors.buttonGradient : null,
-                  color: canJoin ? null : const Color(0xFFE2E8F0),
-                  borderRadius: BorderRadius.circular(13),
-                ),
-                child: Text(
-                  item.isEnded ? 'Class Ended' : 'Join Now',
-                  style: TextStyle(
-                    fontSize: 14.5,
-                    fontWeight: FontWeight.w800,
-                    color: canJoin ? Colors.white : const Color(0xFF94A3B8),
+          GestureDetector(
+            onTap: canJoin ? () => _join(context, item.joinUrl) : null,
+            child: Container(
+              height: 46,
+              width: double.infinity,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                gradient: canJoin ? AppColors.buttonGradient : null,
+                color: canJoin ? null : const Color(0xFFE2E8F0),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.videocam_rounded,
+                      size: 18,
+                      color: canJoin ? Colors.white : const Color(0xFF94A3B8)),
+                  const SizedBox(width: 8),
+                  Text(
+                    item.isEnded ? 'Class Ended' : 'Join Google Meet',
+                    style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w800,
+                        color:
+                            canJoin ? Colors.white : const Color(0xFF94A3B8)),
                   ),
-                ),
+                ],
               ),
             ),
           ),
@@ -303,17 +332,60 @@ class _LiveClassCard extends StatelessWidget {
       ),
     );
   }
+}
 
-  Widget _infoRow(IconData icon, String text) => Row(
-    children: [
-      Icon(icon, size: 16, color: AppColors.muted),
-      const SizedBox(width: 8),
-      Expanded(
-        child: Text(
-          text,
-          style: const TextStyle(fontSize: 12.5, color: Color(0xFF475569)),
+class _MiniCard extends StatelessWidget {
+  final LiveClassItem item;
+  const _MiniCard({required this.item});
+
+  @override
+  Widget build(BuildContext context) {
+    final title = item.subjectName.isNotEmpty ? item.subjectName : item.title;
+    return GestureDetector(
+      onTap: !item.isEnded && item.joinUrl.isNotEmpty
+          ? () => _join(context, item.joinUrl)
+          : null,
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: AppColors.line),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                  color: AppColors.primary.withOpacity(0.12),
+                  borderRadius: BorderRadius.circular(11)),
+              child: const Icon(Icons.event_rounded,
+                  color: AppColors.primary, size: 20),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(_fmtTime(item.startTime),
+                      style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.ink)),
+                  const SizedBox(height: 3),
+                  Text(title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                          fontSize: 12.5, color: AppColors.muted)),
+                ],
+              ),
+            ),
+            const Icon(Icons.chevron_right_rounded, color: AppColors.muted),
+          ],
         ),
       ),
-    ],
-  );
+    );
+  }
 }

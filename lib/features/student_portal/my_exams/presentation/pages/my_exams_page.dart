@@ -5,7 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../../../core/di/injection_container.dart';
 import '../../../../../core/theme/colors.dart';
 import '../../../../../core/widgets/app_bottom_nav.dart';
-import '../../../../../core/widgets/app_back_button.dart';
+import '../../../../../core/widgets/blue_app_bar.dart';
 import '../../domain/entities/exam_item.dart';
 import '../bloc/exam_bloc.dart';
 import '../bloc/exam_event.dart';
@@ -20,95 +20,178 @@ class MyExamsPage extends StatelessWidget {
       create: (_) => sl<ExamBloc>()..add(LoadMyExams()),
       child: Scaffold(
         backgroundColor: AppColors.background,
-        appBar: AppBar(
-          title: const Text('My Exams'),
-          leading: const AppBackButton(),
-        ),
-        body: const _MyExamsView(),
+        appBar: blueAppBar(context, 'Online Exam'),
+        body: const _ExamsView(),
         bottomNavigationBar: const AppBottomNav(),
       ),
     );
   }
 }
 
-class _MyExamsView extends StatelessWidget {
-  const _MyExamsView();
+class _ExamsView extends StatelessWidget {
+  const _ExamsView();
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<ExamBloc, ExamState>(
-      builder: (context, state) {
-        if (state is ExamLoading || state is ExamInitial) {
-          return const Center(child: CircularProgressIndicator());
-        }
-        if (state is ExamError) {
-          return _errorView(context, state.message);
-        }
-        if (state is ExamLoaded) {
-          if (state.exams.isEmpty) {
-            return _emptyView();
-          }
-          return RefreshIndicator(
-            color: AppColors.primary,
-            onRefresh: () async => context.read<ExamBloc>().add(LoadMyExams()),
-            child: ListView.separated(
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.all(18),
-              itemCount: state.exams.length,
-              separatorBuilder: (_, __) => const SizedBox(height: 14),
-              itemBuilder: (_, i) => _ExamCard(item: state.exams[i]),
-            ),
-          );
-        }
-        return const SizedBox.shrink();
-      },
+    return Column(
+      children: [
+        _tabs(),
+        _trophyBanner(),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(18, 18, 18, 8),
+          child: Row(
+            children: const [
+              Text('Available Exams',
+                  style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.ink)),
+              Spacer(),
+              Text('See All',
+                  style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.primary)),
+            ],
+          ),
+        ),
+        Expanded(
+          child: BlocBuilder<ExamBloc, ExamState>(
+            builder: (context, state) {
+              if (state is ExamLoading || state is ExamInitial) {
+                return const Center(child: CircularProgressIndicator());
+              }
+              if (state is ExamError) return _errorView(context, state.message);
+              if (state is ExamLoaded) {
+                if (state.exams.isEmpty) return _emptyView();
+                return RefreshIndicator(
+                  color: AppColors.primary,
+                  onRefresh: () async =>
+                      context.read<ExamBloc>().add(LoadMyExams()),
+                  child: ListView.separated(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                    itemCount: state.exams.length,
+                    separatorBuilder: (_, __) => const SizedBox(height: 12),
+                    itemBuilder: (_, i) => _ExamCard(item: state.exams[i]),
+                  ),
+                );
+              }
+              return const SizedBox.shrink();
+            },
+          ),
+        ),
+      ],
     );
   }
 
-  Widget _emptyView() => ListView(
-    children: [
-      const SizedBox(height: 120),
-      const Icon(Icons.quiz_outlined, size: 56, color: Color(0xFFCBD5E1)),
-      const SizedBox(height: 12),
-      const Center(
-        child: Text(
-          'No exams available',
-          style: TextStyle(
-            color: Color(0xFF94A3B8),
-            fontWeight: FontWeight.w600,
+  Widget _tabs() {
+    const tabs = ['Live Exam', 'Practice', 'Past Exam'];
+    return Container(
+      color: AppColors.background,
+      padding: const EdgeInsets.fromLTRB(8, 12, 8, 4),
+      child: Row(
+        children: List.generate(tabs.length, (i) {
+          final on = i == 0;
+          return Expanded(
+            child: Column(
+              children: [
+                Text(tabs[i],
+                    style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: on ? FontWeight.w800 : FontWeight.w600,
+                        color: on ? AppColors.primary : AppColors.muted)),
+                const SizedBox(height: 8),
+                Container(
+                  height: 3,
+                  width: 60,
+                  color: on ? AppColors.primary : Colors.transparent,
+                ),
+              ],
+            ),
+          );
+        }),
+      ),
+    );
+  }
+
+  Widget _trophyBanner() => Padding(
+        padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+        child: Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            gradient: AppColors.heroGradient,
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 46,
+                height: 46,
+                decoration: BoxDecoration(
+                    color: Colors.white.withOpacity(0.2),
+                    shape: BoxShape.circle),
+                child: const Icon(Icons.emoji_events_rounded,
+                    color: Colors.white, size: 26),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text('Live Exam',
+                        style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w800,
+                            color: Colors.white)),
+                    const SizedBox(height: 2),
+                    Text('Take the exam and see result instantly',
+                        style: TextStyle(
+                            fontSize: 11.5,
+                            color: Colors.white.withOpacity(0.9))),
+                  ],
+                ),
+              ),
+            ],
           ),
         ),
-      ),
-    ],
-  );
+      );
 
-  Widget _errorView(BuildContext context, String message) => Center(
-    child: Padding(
-      padding: const EdgeInsets.all(24),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          const Icon(
-            Icons.error_outline_rounded,
-            color: AppColors.danger,
-            size: 56,
-          ),
-          const SizedBox(height: 14),
-          Text(
-            message,
-            textAlign: TextAlign.center,
-            style: const TextStyle(color: AppColors.muted),
-          ),
-          const SizedBox(height: 18),
-          ElevatedButton.icon(
-            onPressed: () => context.read<ExamBloc>().add(LoadMyExams()),
-            icon: const Icon(Icons.refresh_rounded),
-            label: const Text('Try Again'),
+  Widget _emptyView() => ListView(
+        children: const [
+          SizedBox(height: 90),
+          Icon(Icons.quiz_outlined, size: 56, color: Color(0xFFCBD5E1)),
+          SizedBox(height: 12),
+          Center(
+            child: Text('No exams available',
+                style: TextStyle(
+                    color: Color(0xFF94A3B8), fontWeight: FontWeight.w600)),
           ),
         ],
-      ),
-    ),
-  );
+      );
+
+  Widget _errorView(BuildContext context, String message) => Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Icon(Icons.error_outline_rounded,
+                  color: AppColors.danger, size: 56),
+              const SizedBox(height: 14),
+              Text(message,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: AppColors.muted)),
+              const SizedBox(height: 18),
+              ElevatedButton.icon(
+                onPressed: () => context.read<ExamBloc>().add(LoadMyExams()),
+                icon: const Icon(Icons.refresh_rounded),
+                label: const Text('Try Again'),
+              ),
+            ],
+          ),
+        ),
+      );
 }
 
 class _ExamCard extends StatelessWidget {
@@ -125,140 +208,68 @@ class _ExamCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final meta = <String>[
-      if (item.className.isNotEmpty) item.className,
+    final sub = <String>[
       if (item.subjectName.isNotEmpty) item.subjectName,
-    ];
-    final when = item.startAt.isNotEmpty ? item.startAt : item.examDate;
+      if (item.totalMarks.isNotEmpty) '${item.totalMarks} Marks',
+    ].join(' • ');
 
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.card,
-        borderRadius: BorderRadius.circular(18),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.ink.withOpacity(0.05),
-            blurRadius: 16,
-            offset: const Offset(0, 8),
-          ),
-        ],
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.line),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Row(
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                width: 46,
-                height: 46,
-                decoration: BoxDecoration(
-                  color: AppColors.orange.withOpacity(0.12),
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: const Icon(
-                  Icons.assignment_rounded,
-                  color: AppColors.orange,
-                  size: 22,
-                ),
-              ),
-              const SizedBox(width: 13),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      item.title,
-                      style: const TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.ink,
-                      ),
-                    ),
-                    if (meta.isNotEmpty) ...[
-                      const SizedBox(height: 3),
-                      Text(
-                        meta.join('  •  '),
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: AppColors.muted,
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-              if (item.examMode.isNotEmpty)
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 5,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppColors.primary.withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Text(
-                    item.examMode.toUpperCase(),
+          Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+                color: AppColors.orange.withOpacity(0.14),
+                borderRadius: BorderRadius.circular(12)),
+            child: const Icon(Icons.assignment_rounded,
+                color: AppColors.orange, size: 22),
+          ),
+          const SizedBox(width: 13),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(item.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      fontSize: 10,
-                      fontWeight: FontWeight.w800,
-                      color: AppColors.primary,
-                    ),
-                  ),
-                ),
-            ],
+                        fontSize: 14,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.ink)),
+                if (sub.isNotEmpty) ...[
+                  const SizedBox(height: 3),
+                  Text(sub,
+                      style: const TextStyle(
+                          fontSize: 11.5, color: AppColors.muted)),
+                ],
+              ],
+            ),
           ),
-          const SizedBox(height: 14),
-          Wrap(
-            spacing: 16,
-            runSpacing: 8,
-            children: [
-              if (when.isNotEmpty) _meta(Icons.schedule_rounded, when),
-              if (item.durationMinutes > 0)
-                _meta(Icons.timelapse_rounded, '${item.durationMinutes} min'),
-              if (item.totalMarks.isNotEmpty)
-                _meta(Icons.star_rounded, 'Marks: ${item.totalMarks}'),
-            ],
-          ),
-          const SizedBox(height: 16),
-          SizedBox(
-            width: double.infinity,
-            child: GestureDetector(
-              onTap: () => _open(context),
-              child: Container(
-                height: 48,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
+          const SizedBox(width: 10),
+          GestureDetector(
+            onTap: () => _open(context),
+            child: Container(
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 20, vertical: 9),
+              decoration: BoxDecoration(
                   gradient: AppColors.buttonGradient,
-                  borderRadius: BorderRadius.circular(13),
-                ),
-                child: const Text(
-                  'Open Exam',
+                  borderRadius: BorderRadius.circular(20)),
+              child: const Text('Start',
                   style: TextStyle(
-                    fontSize: 14.5,
-                    fontWeight: FontWeight.w800,
-                    color: Colors.white,
-                  ),
-                ),
-              ),
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w800,
+                      color: Colors.white)),
             ),
           ),
         ],
       ),
     );
   }
-
-  Widget _meta(IconData icon, String text) => Row(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      Icon(icon, size: 15, color: AppColors.muted),
-      const SizedBox(width: 6),
-      Text(
-        text,
-        style: const TextStyle(fontSize: 12, color: Color(0xFF475569)),
-      ),
-    ],
-  );
 }
