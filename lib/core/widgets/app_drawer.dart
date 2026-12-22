@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../constants/student_route_list.dart';
 import '../di/injection_container.dart';
 import '../theme/colors.dart';
+import 'server_logo.dart';
 import '../../features/auth/domain/repositories/auth_repository.dart';
 
 class AppDrawer extends StatelessWidget {
@@ -96,7 +97,7 @@ class AppDrawer extends StatelessWidget {
               borderRadius: BorderRadius.circular(18),
             ),
             padding: const EdgeInsets.all(8),
-            child: Image.asset('assets/images/logo.png', fit: BoxFit.contain),
+            child: const ServerLogo(size: 46),
           ),
           const SizedBox(height: 14),
           const Text(

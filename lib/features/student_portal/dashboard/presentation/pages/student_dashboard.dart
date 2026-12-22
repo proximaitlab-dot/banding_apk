@@ -1,6 +1,7 @@
 import 'package:coachingsheba/core/constants/student_route_list.dart';
 import 'package:coachingsheba/core/theme/colors.dart';
 import 'package:coachingsheba/core/widgets/custom_scaffold.dart';
+import 'package:coachingsheba/core/widgets/server_logo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -193,7 +194,7 @@ class _TopBar extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 6),
-            const Icon(Icons.school_rounded, color: AppColors.primary, size: 26),
+            const ServerLogo(size: 30),
             const SizedBox(width: 7),
             RichText(
               text: const TextSpan(
