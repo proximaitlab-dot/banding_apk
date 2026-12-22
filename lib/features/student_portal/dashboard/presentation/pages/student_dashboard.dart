@@ -1,15 +1,14 @@
-import 'dart:io';
 import 'package:coachingsheba/core/constants/student_route_list.dart';
 import 'package:coachingsheba/core/theme/colors.dart';
 import 'package:coachingsheba/core/widgets/custom_scaffold.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../auth/presentation/bloc/login_bloc.dart';
 import '../../../student/presentation/bloc/student_dashboard_bloc.dart';
 import '../../../student/presentation/bloc/student_dashboard_state.dart';
 import '../../../../../core/di/injection_container.dart';
-import '../../../class_schedule/presentation/widgets/class_schedule_card.dart';
 
 class StudentDashboard extends StatelessWidget {
   const StudentDashboard({super.key});
@@ -31,163 +30,113 @@ class StudentDashboardView extends StatelessWidget {
   Widget build(BuildContext context) {
     final user = context.read<LoginBloc>().state.user;
 
-    return CustomScaffold(
-      showAppBar: false,
-      showDrawer: true,
-      body: BlocBuilder<StudentDashboardBloc, StudentDashboardState>(
-        builder: (context, state) {
-          if (state is StudentDashboardLoading) {
-            return const Center(child: CircularProgressIndicator());
-          } else if (state is StudentDashboardFailure) {
-            return _ErrorView(message: state.message);
-          } else if (state is StudentDashboardSuccess) {
-            final data = state.data;
-            // Header fixed (উপরে), footer fixed (CustomScaffold), শুধু body scroll।
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _Hero(
-                  name: data.studentName ?? user?.name ?? "Student",
-                  studentId: data.studentId?.toString(),
-                  instituteName: data.studentInstituteName,
-                  className: data.className,
-                  batchNames: data.batches
-                      .map((b) => b.batchName ?? "N/A")
-                      .toList(),
-                  profilePic: data.studentProfilePic,
-                ),
-                Expanded(
-                  child: RefreshIndicator(
-                    color: AppColors.primary,
-                    onRefresh: () async {
-                      context.read<StudentDashboardBloc>().add(
-                        LoadStudentDashboardData(),
-                      );
-                    },
-                    child: SingleChildScrollView(
-                      physics: const AlwaysScrollableScrollPhysics(),
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                          _sectionTitle("Quick Access"),
-                          const SizedBox(height: 14),
-                          _quickAccessGrid(context),
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: const SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: Brightness.dark,
+        statusBarBrightness: Brightness.light,
+      ),
+      child: CustomScaffold(
+        showAppBar: false,
+        showDrawer: true,
+        body: BlocBuilder<StudentDashboardBloc, StudentDashboardState>(
+          builder: (context, state) {
+            if (state is StudentDashboardLoading) {
+              return const Center(child: CircularProgressIndicator());
+            } else if (state is StudentDashboardFailure) {
+              return _ErrorView(message: state.message);
+            } else if (state is StudentDashboardSuccess) {
+              final data = state.data;
+              final name = data.studentName ?? user?.name ?? 'Student';
+              final cls = data.className ?? '';
+              final batch = data.batches.isNotEmpty
+                  ? (data.batches.first.batchName ?? '')
+                  : '';
+              final institute = data.studentInstituteName ?? '';
+              final pic = data.studentProfilePic ?? '';
 
-                          const SizedBox(height: 28),
-                          _sectionRow(
-                            "Today's Class",
-                            onSeeAll: () => context.pushNamed(
-                              StudentRouteList.class_schedule.name,
-                            ),
+              return Column(
+                children: [
+                  const _TopBar(),
+                  Expanded(
+                    child: RefreshIndicator(
+                      color: AppColors.primary,
+                      onRefresh: () async => context
+                          .read<StudentDashboardBloc>()
+                          .add(LoadStudentDashboardData()),
+                      child: ListView(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
+                        children: [
+                          _ProfileCard(
+                            name: name,
+                            cls: cls,
+                            batch: batch,
+                            institute: institute,
+                            pic: pic,
                           ),
-                          const SizedBox(height: 14),
-                          if (data.todayClasses.isEmpty)
-                            _emptyState(
-                              'No classes scheduled for today',
-                              Icons.calendar_today_outlined,
-                            )
-                          else
-                            ...data.todayClasses.map(
-                              (schedule) => Padding(
-                                padding: const EdgeInsets.only(bottom: 12),
-                                child: ClassScheduleCard(schedule: schedule),
-                              ),
-                            ),
-
-                          const SizedBox(height: 22),
-                          _sectionRow(
-                            "Today's Homework",
-                            onSeeAll: () => context.push(
-                              StudentRouteList.homework_history.route,
-                            ),
-                          ),
-                          const SizedBox(height: 14),
-                          if (data.homeworks.isEmpty)
-                            _emptyState(
-                              'No homework assigned',
-                              Icons.menu_book_rounded,
-                            )
-                          else
-                            ...data.homeworks.map(_homeworkCard),
-
-                          const SizedBox(height: 22),
-                          _sectionRow(
-                            "Payments",
-                            onSeeAll: () => context.push(
-                              StudentRouteList.payment_history.route,
-                            ),
-                          ),
-                          const SizedBox(height: 14),
-                          _paymentCard(data),
-
-                          const SizedBox(height: 28),
+                          const SizedBox(height: 16),
+                          const _Banner(),
+                          const SizedBox(height: 18),
+                          _grid(context),
                         ],
                       ),
                     ),
                   ),
-                ),
-              ),
                 ],
-            );
-          }
-
-          return const Center(child: CircularProgressIndicator());
-        },
+              );
+            }
+            return const Center(child: CircularProgressIndicator());
+          },
+        ),
       ),
     );
   }
 
-  // ---------- Quick access ----------
-  Widget _quickAccessGrid(BuildContext context) {
-    final items = <_QuickItem>[
-      _QuickItem('Live Class', Icons.videocam_rounded, AppColors.danger,
+  Widget _grid(BuildContext context) {
+    final items = <_Tile>[
+      _Tile('Live Class', Icons.play_circle_fill_rounded, AppColors.primary,
           () => context.push(StudentRouteList.live_class.route)),
-      _QuickItem('Recorded', Icons.play_circle_fill_rounded, AppColors.purple,
-          () => context.push(StudentRouteList.record_class.route)),
-      _QuickItem('My Exams', Icons.assignment_rounded, AppColors.orange,
+      _Tile('My Courses', Icons.menu_book_rounded, AppColors.teal,
+          () => context.push(StudentRouteList.my_courses.route)),
+      _Tile('Online Exam', Icons.assignment_rounded, AppColors.green,
           () => context.push(StudentRouteList.my_exams.route)),
-      _QuickItem('Class Content', Icons.folder_rounded, AppColors.primary,
-          () => context.push(StudentRouteList.class_content.route)),
-      _QuickItem('Profile', Icons.person_rounded, AppColors.teal,
-          () => context.push('/student-profile')),
-      _QuickItem('Results', Icons.assignment_turned_in_rounded, AppColors.purple,
-          () => context.push(StudentRouteList.result_history.route)),
-      _QuickItem('Attendance', Icons.access_time_filled_rounded, AppColors.green,
+      _Tile('Attendance', Icons.event_available_rounded, AppColors.purple,
           () => context.push(StudentRouteList.attendance_history.route)),
-      _QuickItem('Routine', Icons.calendar_month_rounded, AppColors.primary,
-          () => context.pushNamed(StudentRouteList.class_schedule.name)),
-      _QuickItem('Payment', Icons.monetization_on_rounded, AppColors.orange,
-          () => context.push(StudentRouteList.payment_history.route)),
-      _QuickItem('Homework', Icons.menu_book_rounded, AppColors.pink,
+      _Tile('Homework', Icons.description_rounded, AppColors.orange,
           () => context.push(StudentRouteList.homework_history.route)),
-      _QuickItem('Task Report', Icons.fact_check_rounded, AppColors.primaryDeep,
-          () => context.push(StudentRouteList.class_task_report.route)),
+      _Tile('Results', Icons.bar_chart_rounded, AppColors.pink,
+          () => context.push(StudentRouteList.result_history.route)),
+      _Tile('Notices', Icons.notifications_rounded, AppColors.danger,
+          () => context.push(StudentRouteList.notifications.route)),
+      _Tile('Payment', Icons.credit_card_rounded, AppColors.secondary,
+          () => context.push(StudentRouteList.payment_history.route)),
+      _Tile('Profile', Icons.person_rounded, AppColors.primaryDeep,
+          () => context.push('/student-profile')),
     ];
     return GridView.count(
       crossAxisCount: 3,
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
-      mainAxisSpacing: 13,
-      crossAxisSpacing: 13,
-      childAspectRatio: 0.92,
-      children: items.map(_quickTile).toList(),
+      mainAxisSpacing: 14,
+      crossAxisSpacing: 14,
+      childAspectRatio: 0.98,
+      children: items.map((it) => _tile(it)).toList(),
     );
   }
 
-  Widget _quickTile(_QuickItem it) {
+  Widget _tile(_Tile it) {
     return GestureDetector(
       onTap: it.onTap,
       child: Container(
         decoration: BoxDecoration(
-          color: AppColors.card,
-          borderRadius: BorderRadius.circular(20),
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(18),
           boxShadow: [
             BoxShadow(
               color: AppColors.ink.withOpacity(0.05),
-              blurRadius: 18,
-              offset: const Offset(0, 8),
+              blurRadius: 16,
+              offset: const Offset(0, 6),
             ),
           ],
         ),
@@ -195,27 +144,26 @@ class StudentDashboardView extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Container(
-              width: 48,
-              height: 48,
+              width: 50,
+              height: 50,
               decoration: BoxDecoration(
                 color: it.color.withOpacity(0.12),
                 borderRadius: BorderRadius.circular(15),
               ),
-              child: Icon(it.icon, color: it.color, size: 24),
+              child: Icon(it.icon, color: it.color, size: 26),
             ),
-            const SizedBox(height: 9),
+            const SizedBox(height: 10),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4),
               child: Text(
                 it.title,
                 textAlign: TextAlign.center,
-                maxLines: 2,
+                maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
-                  fontSize: 11.5,
+                  fontSize: 12.5,
                   fontWeight: FontWeight.w700,
-                  color: Color(0xFF334155),
-                  height: 1.2,
+                  color: AppColors.ink,
                 ),
               ),
             ),
@@ -224,445 +172,297 @@ class StudentDashboardView extends StatelessWidget {
       ),
     );
   }
-
-  // ---------- Homework ----------
-  Widget _homeworkCard(dynamic homework) {
-    final submitted = homework.submissionStatus == 'Submitted';
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(15),
-      decoration: _cardDecoration(),
-      child: Row(
-        children: [
-          _iconBox(Icons.assignment_outlined, AppColors.pink),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  homework.title,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w800,
-                    fontSize: 14,
-                    color: AppColors.ink,
-                  ),
-                ),
-                const SizedBox(height: 3),
-                Text(
-                  'Subject: ${homework.subject}',
-                  style: const TextStyle(
-                    fontSize: 11.5,
-                    color: AppColors.muted,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          _statusBadge(
-            homework.submissionStatus,
-            submitted ? AppColors.success : AppColors.warning,
-          ),
-        ],
-      ),
-    );
-  }
-
-  // ---------- Payment ----------
-  Widget _paymentCard(dynamic data) {
-    final currentMonth = DateTime.now().month;
-    final currentYear = DateTime.now().year;
-    dynamic payment;
-    for (final p in data.payments) {
-      if (p.paymentDate == null || p.paymentDate!.isEmpty) continue;
-      try {
-        final d = DateTime.parse(p.paymentDate!);
-        if (d.month == currentMonth && d.year == currentYear) {
-          payment = p;
-          break;
-        }
-      } catch (_) {}
-    }
-    if (payment == null) {
-      return _emptyState(
-        'No payment record for this month',
-        Icons.payment_outlined,
-      );
-    }
-    final pending = payment.transectionStatus == 'pending';
-    return Container(
-      padding: const EdgeInsets.all(15),
-      decoration: _cardDecoration(),
-      child: Row(
-        children: [
-          _iconBox(Icons.account_balance_wallet_rounded, AppColors.primary),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'Current Month Fee',
-                  style: TextStyle(
-                    fontSize: 11.5,
-                    color: AppColors.muted,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-                const SizedBox(height: 3),
-                Text(
-                  payment.amount ?? 'N/A',
-                  style: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w800,
-                    color: AppColors.ink,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  'Date: ${payment.paymentDate ?? 'N/A'}',
-                  style: const TextStyle(fontSize: 11.5, color: AppColors.muted),
-                ),
-              ],
-            ),
-          ),
-          _statusBadge(
-            (payment.transectionStatus ?? '').toString().toUpperCase(),
-            pending ? AppColors.warning : AppColors.success,
-          ),
-        ],
-      ),
-    );
-  }
-
-  // ---------- Small building blocks ----------
-  BoxDecoration _cardDecoration() => BoxDecoration(
-    color: AppColors.card,
-    borderRadius: BorderRadius.circular(18),
-    boxShadow: [
-      BoxShadow(
-        color: AppColors.ink.withOpacity(0.05),
-        blurRadius: 16,
-        offset: const Offset(0, 8),
-      ),
-    ],
-  );
-
-  Widget _iconBox(IconData icon, Color color) => Container(
-    width: 46,
-    height: 46,
-    decoration: BoxDecoration(
-      color: color.withOpacity(0.12),
-      borderRadius: BorderRadius.circular(14),
-    ),
-    child: Icon(icon, color: color, size: 22),
-  );
-
-  Widget _statusBadge(String text, Color color) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
-    decoration: BoxDecoration(
-      color: color.withOpacity(0.12),
-      borderRadius: BorderRadius.circular(20),
-    ),
-    child: Text(
-      text,
-      style: TextStyle(
-        fontSize: 10.5,
-        fontWeight: FontWeight.w800,
-        color: color,
-      ),
-    ),
-  );
-
-  Widget _sectionTitle(String t) => Text(
-    t,
-    style: const TextStyle(
-      fontSize: 15.5,
-      fontWeight: FontWeight.w800,
-      color: AppColors.ink,
-    ),
-  );
-
-  Widget _sectionRow(String title, {required VoidCallback onSeeAll}) => Row(
-    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-    children: [
-      _sectionTitle(title),
-      GestureDetector(
-        onTap: onSeeAll,
-        child: const Text(
-          'See All',
-          style: TextStyle(
-            fontSize: 12.5,
-            fontWeight: FontWeight.w700,
-            color: AppColors.primary,
-          ),
-        ),
-      ),
-    ],
-  );
-
-  Widget _emptyState(String message, IconData icon) => Container(
-    width: double.infinity,
-    padding: const EdgeInsets.all(28),
-    decoration: BoxDecoration(
-      color: AppColors.card,
-      borderRadius: BorderRadius.circular(18),
-      border: Border.all(color: AppColors.line),
-    ),
-    child: Column(
-      children: [
-        Icon(icon, size: 44, color: const Color(0xFFCBD5E1)),
-        const SizedBox(height: 10),
-        Text(
-          message,
-          textAlign: TextAlign.center,
-          style: const TextStyle(
-            color: Color(0xFF94A3B8),
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-      ],
-    ),
-  );
 }
 
-// ---------- Hero header ----------
-class _Hero extends StatelessWidget {
-  final String name;
-  final String? studentId;
-  final String? instituteName;
-  final String? className;
-  final List<String> batchNames;
-  final String? profilePic;
-
-  const _Hero({
-    required this.name,
-    required this.studentId,
-    required this.instituteName,
-    required this.className,
-    required this.batchNames,
-    required this.profilePic,
-  });
-
-  ImageProvider? _avatarImage() {
-    if (profilePic == null || profilePic!.isEmpty) return null;
-    final p = profilePic!;
-    if (p.startsWith('http')) return NetworkImage(p);
-    if (p.startsWith('storage/') || p.startsWith('images/')) {
-      return NetworkImage('https://coachingsheba.com/storage/$p');
-    }
-    return FileImage(File(p));
-  }
+// ---------------- Top bar (fixed) ----------------
+class _TopBar extends StatelessWidget {
+  const _TopBar();
 
   @override
   Widget build(BuildContext context) {
-    final img = _avatarImage();
-    final chips = <String>[
-      if (className != null) 'Class: $className',
-      ...batchNames.map((b) => 'Batch: $b'),
-    ];
-
-    return Container(
-      width: double.infinity,
-      decoration: const BoxDecoration(
-        gradient: AppColors.heroGradient,
-        borderRadius: BorderRadius.vertical(bottom: Radius.circular(30)),
-      ),
+    return SafeArea(
+      bottom: false,
       child: Padding(
-        padding: EdgeInsets.fromLTRB(
-          20,
-          10 + MediaQuery.of(context).padding.top,
-          20,
-          24,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        padding: const EdgeInsets.fromLTRB(14, 8, 14, 8),
+        child: Row(
           children: [
-            // top bar
-            Row(
-              children: [
-                Container(
-                  width: 44,
-                  height: 44,
-                  padding: const EdgeInsets.all(6),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(13),
-                  ),
-                  child: Image.asset(
-                    'assets/images/logo.png',
-                    fit: BoxFit.contain,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'Coaching Sheba',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 17,
-                          fontWeight: FontWeight.w800,
-                          color: Colors.white,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        'Student Portal',
-                        style: TextStyle(
-                          fontSize: 12.5,
-                          color: Colors.white.withOpacity(0.85),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                _circleBtn(
-                  Icons.notifications_rounded,
-                  () => context.push(StudentRouteList.notifications.route),
-                ),
-                const SizedBox(width: 10),
-                Builder(
-                  builder: (ctx) => _circleBtn(
-                    Icons.menu_rounded,
-                    () => Scaffold.of(ctx).openDrawer(),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 18),
-            // profile card (glass)
-            Container(
-              padding: const EdgeInsets.all(15),
-              decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.14),
-                borderRadius: BorderRadius.circular(22),
-                border: Border.all(color: Colors.white.withOpacity(0.18)),
+            Builder(
+              builder: (ctx) => _iconBtn(
+                Icons.menu_rounded,
+                () => Scaffold.of(ctx).openDrawer(),
               ),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
+            ),
+            const SizedBox(width: 6),
+            const Icon(Icons.school_rounded, color: AppColors.primary, size: 26),
+            const SizedBox(width: 7),
+            RichText(
+              text: const TextSpan(
                 children: [
-                  Container(
-                    width: 58,
-                    height: 58,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFDBEAFE),
-                      borderRadius: BorderRadius.circular(18),
-                      border: Border.all(
-                        color: Colors.white.withOpacity(0.5),
-                        width: 2,
-                      ),
-                      image: img != null
-                          ? DecorationImage(image: img, fit: BoxFit.cover)
-                          : null,
+                  TextSpan(
+                    text: 'Coaching',
+                    style: TextStyle(
+                      fontSize: 19,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.ink,
                     ),
-                    alignment: Alignment.center,
-                    child: img == null
-                        ? Text(
-                            (name.isNotEmpty ? name[0] : 'S').toUpperCase(),
-                            style: const TextStyle(
-                              fontSize: 22,
-                              fontWeight: FontWeight.w800,
-                              color: Color(0xFF1D4ED8),
-                            ),
-                          )
-                        : null,
                   ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 16.5,
-                            fontWeight: FontWeight.w800,
-                            color: Colors.white,
-                          ),
-                        ),
-                        if (studentId != null) ...[
-                          const SizedBox(height: 5),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 3,
-                            ),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                            child: Text(
-                              'ID: $studentId',
-                              style: const TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w800,
-                                color: Color(0xFF1D4ED8),
-                              ),
-                            ),
-                          ),
-                        ],
-                        if (instituteName != null) ...[
-                          const SizedBox(height: 9),
-                          _chip('🏫 $instituteName'),
-                        ],
-                        if (chips.isNotEmpty) ...[
-                          const SizedBox(height: 7),
-                          Wrap(
-                            spacing: 7,
-                            runSpacing: 7,
-                            children: chips.map(_chip).toList(),
-                          ),
-                        ],
-                      ],
+                  TextSpan(
+                    text: 'Sheba',
+                    style: TextStyle(
+                      fontSize: 19,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.orange,
                     ),
                   ),
                 ],
               ),
             ),
+            const Spacer(),
+            Stack(
+              clipBehavior: Clip.none,
+              children: [
+                _iconBtn(
+                  Icons.notifications_rounded,
+                  () => context.push(StudentRouteList.notifications.route),
+                ),
+                Positioned(
+                  right: 2,
+                  top: 0,
+                  child: Container(
+                    padding: const EdgeInsets.all(4),
+                    decoration: const BoxDecoration(
+                      color: AppColors.danger,
+                      shape: BoxShape.circle,
+                    ),
+                    constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
+                    child: const Text(
+                      '2',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 9,
+                        fontWeight: FontWeight.w800,
+                        height: 1,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ],
         ),
       ),
     );
   }
 
-  Widget _circleBtn(IconData icon, VoidCallback onTap) => GestureDetector(
-    onTap: onTap,
-    child: Container(
-      width: 42,
-      height: 42,
-      decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.16),
-        borderRadius: BorderRadius.circular(13),
-      ),
-      child: Icon(icon, color: Colors.white, size: 22),
-    ),
-  );
-
-  Widget _chip(String text) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-    decoration: BoxDecoration(
-      color: Colors.white.withOpacity(0.2),
-      borderRadius: BorderRadius.circular(20),
-    ),
-    child: Text(
-      text,
-      style: const TextStyle(
-        fontSize: 10.5,
-        fontWeight: FontWeight.w700,
-        color: Colors.white,
-      ),
-    ),
-  );
+  Widget _iconBtn(IconData icon, VoidCallback onTap) => GestureDetector(
+        onTap: onTap,
+        child: Container(
+          width: 42,
+          height: 42,
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(13),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.ink.withOpacity(0.06),
+                blurRadius: 10,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          child: Icon(icon, color: AppColors.ink, size: 22),
+        ),
+      );
 }
 
-// ---------- Error view ----------
+// ---------------- Profile card ----------------
+class _ProfileCard extends StatelessWidget {
+  final String name, cls, batch, institute, pic;
+  const _ProfileCard({
+    required this.name,
+    required this.cls,
+    required this.batch,
+    required this.institute,
+    required this.pic,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final meta = <String>[
+      if (cls.isNotEmpty) 'Class: $cls',
+      if (batch.isNotEmpty) 'Batch: $batch',
+    ].join('  |  ');
+
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.ink.withOpacity(0.05),
+            blurRadius: 16,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          _avatar(),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'আসসালামু আলাইকুম,',
+                  style: TextStyle(fontSize: 12, color: AppColors.muted),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.ink,
+                  ),
+                ),
+                if (meta.isNotEmpty) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    meta,
+                    style: const TextStyle(fontSize: 12, color: Color(0xFF475569)),
+                  ),
+                ],
+                if (institute.isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: AppColors.primary.withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Text(
+                      'Institute: $institute',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.primary,
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _avatar() {
+    final hasImg = pic.startsWith('http');
+    return Container(
+      width: 62,
+      height: 62,
+      decoration: BoxDecoration(
+        color: AppColors.primary.withOpacity(0.1),
+        borderRadius: BorderRadius.circular(16),
+        image: hasImg
+            ? DecorationImage(image: NetworkImage(pic), fit: BoxFit.cover)
+            : null,
+      ),
+      alignment: Alignment.center,
+      child: hasImg
+          ? null
+          : Text(
+              name.isNotEmpty ? name[0].toUpperCase() : 'S',
+              style: const TextStyle(
+                fontSize: 26,
+                fontWeight: FontWeight.w800,
+                color: AppColors.primary,
+              ),
+            ),
+    );
+  }
+}
+
+// ---------------- Banner ----------------
+class _Banner extends StatelessWidget {
+  const _Banner();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        gradient: AppColors.heroGradient,
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Dream Big...',
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: Colors.white.withOpacity(0.9),
+                  ),
+                ),
+                const SizedBox(height: 2),
+                const Text(
+                  'Prepare Well...',
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w800,
+                    color: Colors.white,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'Learn • Practice • Excel',
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    color: Colors.white.withOpacity(0.85),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Container(
+            width: 56,
+            height: 56,
+            decoration: BoxDecoration(
+              color: Colors.white.withOpacity(0.18),
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: const Icon(Icons.send_rounded, color: Colors.white, size: 28),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Tile {
+  final String title;
+  final IconData icon;
+  final Color color;
+  final VoidCallback onTap;
+  _Tile(this.title, this.icon, this.color, this.onTap);
+}
+
+// ---------------- Error ----------------
 class _ErrorView extends StatelessWidget {
   final String message;
   const _ErrorView({required this.message});
@@ -675,29 +475,19 @@ class _ErrorView extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.error_outline_rounded, color: AppColors.danger, size: 60),
-            const SizedBox(height: 16),
-            const Text(
-              'Oops! Something went wrong.',
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w800,
-                color: AppColors.ink,
-              ),
-            ),
-            const SizedBox(height: 8),
+            const Icon(Icons.error_outline_rounded,
+                color: AppColors.danger, size: 56),
+            const SizedBox(height: 14),
             Text(
               message,
               textAlign: TextAlign.center,
               style: const TextStyle(color: AppColors.muted),
             ),
-            const SizedBox(height: 22),
+            const SizedBox(height: 18),
             ElevatedButton.icon(
-              onPressed: () {
-                context.read<StudentDashboardBloc>().add(
-                  LoadStudentDashboardData(),
-                );
-              },
+              onPressed: () => context
+                  .read<StudentDashboardBloc>()
+                  .add(LoadStudentDashboardData()),
               icon: const Icon(Icons.refresh_rounded),
               label: const Text('Try Again'),
             ),
@@ -706,12 +496,4 @@ class _ErrorView extends StatelessWidget {
       ),
     );
   }
-}
-
-class _QuickItem {
-  final String title;
-  final IconData icon;
-  final Color color;
-  final VoidCallback onTap;
-  const _QuickItem(this.title, this.icon, this.color, this.onTap);
 }

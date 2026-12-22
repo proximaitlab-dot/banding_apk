@@ -1,0 +1,190 @@
+import 'package:flutter/material.dart';
+
+import '../../../../../core/theme/colors.dart';
+import '../../../../../core/widgets/app_bottom_nav.dart';
+import '../../../../../core/widgets/app_back_button.dart';
+
+/// My Courses — আপাতত UI (ডেমো ডেটা)। আসল ডেটা backend থেকে পরে আসবে।
+class MyCoursesPage extends StatefulWidget {
+  const MyCoursesPage({super.key});
+
+  @override
+  State<MyCoursesPage> createState() => _MyCoursesPageState();
+}
+
+class _MyCoursesPageState extends State<MyCoursesPage> {
+  int _filter = 0;
+  final _filters = const ['All', 'Physics', 'Math', 'Chemistry'];
+
+  final _courses = const [
+    _Course('Physics', 'All Chapters', 0.70, Icons.science_rounded, AppColors.primary),
+    _Course('Mathematics', 'All Chapters', 0.60, Icons.calculate_rounded, AppColors.orange),
+    _Course('Chemistry', 'All Chapters', 0.50, Icons.biotech_rounded, AppColors.purple),
+    _Course('ICT', 'All Chapters', 0.40, Icons.computer_rounded, AppColors.teal),
+    _Course('Biology', 'All Chapters', 0.35, Icons.eco_rounded, AppColors.green),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final visible = _filter == 0
+        ? _courses
+        : _courses
+            .where((c) => c.name
+                .toLowerCase()
+                .startsWith(_filters[_filter].toLowerCase().substring(0, 4)))
+            .toList();
+
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      appBar: AppBar(
+        title: const Text('My Courses'),
+        leading: const AppBackButton(),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.search_rounded),
+            onPressed: () {},
+          ),
+        ],
+      ),
+      bottomNavigationBar: const AppBottomNav(currentIndex: 1),
+      body: Column(
+        children: [
+          SizedBox(
+            height: 46,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+              itemCount: _filters.length,
+              separatorBuilder: (_, __) => const SizedBox(width: 10),
+              itemBuilder: (_, i) {
+                final sel = i == _filter;
+                return GestureDetector(
+                  onTap: () => setState(() => _filter = i),
+                  child: Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
+                    decoration: BoxDecoration(
+                      gradient: sel ? AppColors.buttonGradient : null,
+                      color: sel ? null : Colors.white,
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(
+                        color: sel ? Colors.transparent : AppColors.line,
+                      ),
+                    ),
+                    alignment: Alignment.center,
+                    child: Text(
+                      _filters[i],
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        color: sel ? Colors.white : AppColors.muted,
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+          Expanded(
+            child: visible.isEmpty
+                ? const Center(
+                    child: Text('No courses',
+                        style: TextStyle(color: AppColors.muted)),
+                  )
+                : ListView.separated(
+                    padding: const EdgeInsets.all(16),
+                    itemCount: visible.length,
+                    separatorBuilder: (_, __) => const SizedBox(height: 12),
+                    itemBuilder: (_, i) => _card(visible[i]),
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _card(_Course c) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.ink.withOpacity(0.05),
+            blurRadius: 14,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 54,
+            height: 54,
+            decoration: BoxDecoration(
+              color: c.color.withOpacity(0.12),
+              borderRadius: BorderRadius.circular(15),
+            ),
+            child: Icon(c.icon, color: c.color, size: 28),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  c.name,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.ink,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  c.chapters,
+                  style: const TextStyle(fontSize: 12, color: AppColors.muted),
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Expanded(
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(6),
+                        child: LinearProgressIndicator(
+                          value: c.progress,
+                          minHeight: 7,
+                          backgroundColor: AppColors.line,
+                          valueColor: AlwaysStoppedAnimation(c.color),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Text(
+                      '${(c.progress * 100).round()}%',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w800,
+                        color: c.color,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          const Icon(Icons.chevron_right_rounded, color: AppColors.muted),
+        ],
+      ),
+    );
+  }
+}
+
+class _Course {
+  final String name, chapters;
+  final double progress;
+  final IconData icon;
+  final Color color;
+  const _Course(this.name, this.chapters, this.progress, this.icon, this.color);
+}

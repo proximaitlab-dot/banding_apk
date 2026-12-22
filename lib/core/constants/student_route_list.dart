@@ -63,4 +63,9 @@ class StudentRouteList {
     "notifications",
     "/student/notifications",
   );
+
+  static const my_courses = _RouteItem(
+    "my_courses",
+    "/student/my-courses",
+  );
 }

@@ -22,6 +22,7 @@ import 'features/student_portal/record_class/presentation/pages/record_class_pag
 import 'features/student_portal/class_content/presentation/pages/class_content_page.dart';
 import 'features/student_portal/my_exams/presentation/pages/my_exams_page.dart';
 import 'features/student_portal/notifications/presentation/pages/notifications_page.dart';
+import 'features/student_portal/my_courses/presentation/pages/my_courses_page.dart';
 import 'features/student_portal/result/presentation/pages/result_history_page.dart';
 import 'features/student_portal/student/presentation/pages/student_profile_page.dart';
 
@@ -100,6 +101,11 @@ class StudentRoutes {
       name: StudentRouteList.notifications.name,
       path: StudentRouteList.notifications.route,
       builder: (context, state) => const NotificationsPage(),
+    ),
+    GoRoute(
+      name: StudentRouteList.my_courses.name,
+      path: StudentRouteList.my_courses.route,
+      builder: (context, state) => const MyCoursesPage(),
     ),
     GoRoute(
       name: StudentRouteList.result_history.name,

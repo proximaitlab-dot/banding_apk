@@ -3,10 +3,9 @@ import 'package:go_router/go_router.dart';
 import '../constants/student_route_list.dart';
 import '../theme/colors.dart';
 
-/// Home page footer — সব স্টুডেন্ট পেজে একই bottom navigation.
-/// ডিজাইন: Home · Routine · (মাঝে elevated grid) · Attend · Profile
+/// Home page footer — Home · Courses · Notice · Profile (reference design)।
 class AppBottomNav extends StatelessWidget {
-  /// 0=Home, 1=Routine, 2=Grid(center), 3=Attend, 4=Profile
+  /// 0=Home, 1=Courses, 2=Notice, 3=Profile
   final int currentIndex;
   const AppBottomNav({super.key, this.currentIndex = 0});
 
@@ -14,16 +13,15 @@ class AppBottomNav extends StatelessWidget {
     if (index == currentIndex) return;
     switch (index) {
       case 0:
-      case 2:
         context.go(StudentRouteList.dashboard.route);
         break;
       case 1:
-        context.go(StudentRouteList.class_schedule.route);
+        context.go(StudentRouteList.my_courses.route);
+        break;
+      case 2:
+        context.go(StudentRouteList.notifications.route);
         break;
       case 3:
-        context.go(StudentRouteList.attendance_history.route);
-        break;
-      case 4:
         context.go('/student-profile');
         break;
     }
@@ -34,11 +32,11 @@ class AppBottomNav extends StatelessWidget {
     return Container(
       decoration: const BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
         boxShadow: [
           BoxShadow(
-            color: Color(0x1A000000),
-            blurRadius: 18,
+            color: Color(0x14000000),
+            blurRadius: 16,
             offset: Offset(0, -4),
           ),
         ],
@@ -46,18 +44,15 @@ class AppBottomNav extends StatelessWidget {
       child: SafeArea(
         top: false,
         child: SizedBox(
-          height: 66,
+          height: 62,
           child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               _item(context, 0, Icons.home_rounded, Icons.home_outlined, 'Home'),
-              _item(context, 1, Icons.calendar_month_rounded,
-                  Icons.calendar_month_outlined, 'Routine'),
-              _centerButton(context),
-              _item(context, 3, Icons.access_time_filled_rounded,
-                  Icons.access_time_rounded, 'Attend'),
-              _item(context, 4, Icons.person_rounded,
+              _item(context, 1, Icons.menu_book_rounded,
+                  Icons.menu_book_outlined, 'Courses'),
+              _item(context, 2, Icons.notifications_rounded,
+                  Icons.notifications_outlined, 'Notice'),
+              _item(context, 3, Icons.person_rounded,
                   Icons.person_outline_rounded, 'Profile'),
             ],
           ),
@@ -68,8 +63,8 @@ class AppBottomNav extends StatelessWidget {
 
   Widget _item(BuildContext context, int index, IconData active,
       IconData inactive, String label) {
-    final bool isActive = index == currentIndex;
-    final Color color = isActive ? AppColors.primary : Colors.grey.shade400;
+    final bool on = index == currentIndex;
+    final Color color = on ? AppColors.primary : Colors.grey.shade400;
     return Expanded(
       child: InkWell(
         borderRadius: BorderRadius.circular(14),
@@ -78,50 +73,17 @@ class AppBottomNav extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(isActive ? active : inactive, color: color, size: 24),
+            Icon(on ? active : inactive, color: color, size: 24),
             const SizedBox(height: 3),
             Text(
               label,
               style: TextStyle(
                 fontSize: 11,
-                fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
+                fontWeight: on ? FontWeight.w700 : FontWeight.w500,
                 color: color,
               ),
             ),
           ],
-        ),
-      ),
-    );
-  }
-
-  Widget _centerButton(BuildContext context) {
-    return Expanded(
-      child: Center(
-        child: Transform.translate(
-          offset: const Offset(0, -8),
-          child: GestureDetector(
-            onTap: () => _go(context, 2),
-            child: Container(
-              width: 54,
-              height: 54,
-              decoration: BoxDecoration(
-                gradient: AppColors.buttonGradient,
-                borderRadius: BorderRadius.circular(18),
-                boxShadow: [
-                  BoxShadow(
-                    color: AppColors.primary.withOpacity(0.35),
-                    blurRadius: 12,
-                    offset: const Offset(0, 6),
-                  ),
-                ],
-              ),
-              child: const Icon(
-                Icons.grid_view_rounded,
-                color: Colors.white,
-                size: 26,
-              ),
-            ),
-          ),
         ),
       ),
     );
