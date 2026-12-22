@@ -1,0 +1,26 @@
+flutter_native_splash:
+  # This package generates native code to customize Flutter's default white native splash screen
+  # with background color and splash image.
+
+  # color or background_image is the only required parameter.
+  color: "#FFFFFF"
+
+  # The image parameter allows you to specify an image used in the splash screen.
+  image: assets/splash.png
+
+  # From Android 12 onwards, the splash screen is handled differently than in previous versions.
+  # Please visit https://developer.android.com/guide/topics/ui/splash-screen
+  android_12:
+    # The image parameter sets the splash screen icon image.
+    image: assets/splash_android12.png
+
+    # Splash screen background color.
+    color: "#FFFFFF"
+
+  # The android, ios and web parameters can be used to disable generating a splash screen on a given
+  # platform.
+  web: false
+
+  # To position the splash image at the center and avoid cropping
+  android_gravity: center
+  ios_content_mode: scaleAspectFit

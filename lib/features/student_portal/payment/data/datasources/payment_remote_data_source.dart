@@ -1,0 +1,53 @@
+import 'package:dio/dio.dart';
+import '../../../../../core/error/exceptions.dart';
+import '../../../../auth/data/datasources/auth_local_data_source.dart';
+import 'data_source_interface.dart';
+import '../models/payment_model.dart';
+
+class PaymentRemoteDataSourceImpl implements PaymentRemoteDataSource {
+  final Dio dio;
+  final AuthLocalDataSource authLocalDataSource;
+
+  PaymentRemoteDataSourceImpl({
+    required this.dio,
+    required this.authLocalDataSource,
+  });
+
+  @override
+  Future<List<PaymentModel>> getPaymentHistory() async {
+    try {
+      final token = await authLocalDataSource.getLastToken();
+      final response = await dio.get(
+        'v1/student/fee-history',
+        options: Options(
+          headers: {
+            'Authorization': 'Bearer $token',
+            'Accept': 'application/json',
+          },
+        ),
+      );
+
+      if (response.statusCode == 200) {
+        if (response.data != null && response.data is Map) {
+          final data = response.data;
+          if (data.containsKey('payments')) {
+            final List<dynamic> list = data['payments'];
+            return list.map((e) => PaymentModel.fromJson(e)).toList();
+          }
+        }
+        return [];
+      } else {
+        throw ServerException(
+          message: response.statusMessage ?? 'Server Error',
+        );
+      }
+    } on DioException catch (e) {
+      throw ServerException(
+        message: e.response?.data['message'] ?? e.message ?? 'Server Error',
+        statusCode: e.response?.statusCode,
+      );
+    } catch (e) {
+      throw ServerException(message: e.toString());
+    }
+  }
+}

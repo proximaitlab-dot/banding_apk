@@ -1,0 +1,49 @@
+import 'package:coachingsheba/features/auth/presentation/bloc/login_bloc.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import 'app_router.dart';
+import 'core/di/injection_container.dart' as di;
+import 'core/theme/theme_config.dart';
+import 'core/theme/theme_cubit.dart';
+
+import 'package:flutter_native_splash/flutter_native_splash.dart';
+
+Future<void> main() async {
+  WidgetsBinding widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
+  FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
+
+  await di.init();
+  runApp(const MyApp());
+
+  // Remove splash screen after 2 seconds
+  Future.delayed(const Duration(seconds: 2), () {
+    FlutterNativeSplash.remove();
+  });
+}
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(create: (_) => di.sl<LoginBloc>()),
+        BlocProvider(create: (_) => di.sl<ThemeCubit>()),
+      ],
+      child: BlocBuilder<ThemeCubit, ThemeMode>(
+        builder: (context, themeMode) {
+          return MaterialApp.router(
+            debugShowCheckedModeBanner: false,
+            title: 'CoachingSheba',
+            theme: ThemeConfig.lightTheme,
+            darkTheme: ThemeConfig.darkTheme,
+            themeMode: themeMode,
+            routerConfig: AppRouter.router,
+          );
+        },
+      ),
+    );
+  }
+}

@@ -1,0 +1,46 @@
+name: Build APK
+
+# main/master এ push করলে বা Actions ট্যাব থেকে ম্যানুয়ালি চালালে APK বানাবে
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'zulu'
+          java-version: '17'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          cache: true
+
+      - name: Flutter version
+        run: flutter --version
+
+      - name: Get dependencies
+        run: flutter pub get
+
+      - name: Build release APK
+        run: flutter build apk --release
+
+      # (ঐচ্ছিক) ছোট আলাদা APK — arm64/armeabi/x86_64
+      - name: Build split APKs
+        run: flutter build apk --split-per-abi --release
+
+      - name: Upload APK (download from this run's Artifacts)
+        uses: actions/upload-artifact@v4
+        with:
+          name: coaching-sheba-apk
+          path: build/app/outputs/flutter-apk/*.apk
+          if-no-files-found: error
