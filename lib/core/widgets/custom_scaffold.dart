@@ -33,7 +33,9 @@ class CustomScaffold extends StatelessWidget {
       // Drawer তখনই দেখাবে যদি showDrawer true হয় এবং আইটেম থাকে
       drawer: showDrawer ? AppDrawer(menuItems: drawerItems) : null,
 
-      body: SafeArea(child: body),
+      // appBar থাকলে top safe-area দরকার; dashboard-এ (showAppBar:false)
+      // hero gradient status bar-এর নিচ পর্যন্ত যাবে বলে top safe-area বাদ।
+      body: showAppBar ? SafeArea(child: body) : body,
 
       floatingActionButton: floatingActionButton,
 

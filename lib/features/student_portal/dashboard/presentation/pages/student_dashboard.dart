@@ -467,7 +467,12 @@ class _Hero extends StatelessWidget {
         borderRadius: BorderRadius.vertical(bottom: Radius.circular(30)),
       ),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 10, 20, 24),
+        padding: EdgeInsets.fromLTRB(
+          20,
+          10 + MediaQuery.of(context).padding.top,
+          20,
+          24,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
