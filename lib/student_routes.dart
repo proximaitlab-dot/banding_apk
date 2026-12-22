@@ -21,6 +21,8 @@ import 'features/student_portal/live_class/presentation/pages/live_class_page.da
 import 'features/student_portal/record_class/presentation/pages/record_class_page.dart';
 import 'features/student_portal/class_content/presentation/pages/class_content_page.dart';
 import 'features/student_portal/my_exams/presentation/pages/my_exams_page.dart';
+import 'features/student_portal/result/presentation/pages/result_history_page.dart';
+import 'features/student_portal/student/presentation/pages/student_profile_page.dart';
 
 class StudentRoutes {
   static List<GoRoute> routes = [
@@ -92,6 +94,16 @@ class StudentRoutes {
       name: StudentRouteList.my_exams.name,
       path: StudentRouteList.my_exams.route,
       builder: (context, state) => const MyExamsPage(),
+    ),
+    GoRoute(
+      name: StudentRouteList.result_history.name,
+      path: StudentRouteList.result_history.route,
+      builder: (context, state) => const ResultHistoryPage(),
+    ),
+    GoRoute(
+      name: 'student_profile',
+      path: '/student-profile',
+      builder: (context, state) => const StudentProfilePage(),
     ),
   ];
 }

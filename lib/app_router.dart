@@ -20,15 +20,21 @@ class AppRouter {
     initialLocation: '/',
     redirect: (context, state) async {
       final isLoggedIn = await di.sl<AuthRepository>().isLoggedIn();
-      final isLoggingIn = state.matchedLocation == '/login';
+      final loc = state.matchedLocation;
+      final goingToLogin = loc == '/login';
 
-      if (!isLoggedIn && !isLoggingIn) {
-        return '/login';
+      // লগইন করা না থাকলে — শুধু login পেজে যেতে দাও
+      if (!isLoggedIn) {
+        return goingToLogin ? null : '/login';
       }
 
-      final currentUser = await di.sl<AuthRepository>().getCurrentUser();
-      if (currentUser?.role == 'student') {
-        return StudentRouteList.dashboard.route;
+      // লগইন করা আছে — শুধু root ('/') বা login পেজ থেকে dashboard-এ পাঠাও।
+      // অন্য সব পেজে (quick access, live class, ইত্যাদি) অবাধে যেতে দাও।
+      if (goingToLogin || loc == '/') {
+        final currentUser = await di.sl<AuthRepository>().getCurrentUser();
+        if (currentUser?.role == 'student') {
+          return StudentRouteList.dashboard.route;
+        }
       }
 
       return null;

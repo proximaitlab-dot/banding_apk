@@ -31,7 +31,7 @@ class CustomScaffold extends StatelessWidget {
           : null,
 
       // Drawer তখনই দেখাবে যদি showDrawer true হয় এবং আইটেম থাকে
-      drawer: AppDrawer(menuItems: drawerItems ?? []),
+      drawer: showDrawer ? AppDrawer(menuItems: drawerItems) : null,
 
       body: SafeArea(child: body),
 
