@@ -504,6 +504,11 @@ class _Hero extends StatelessWidget {
                     ],
                   ),
                 ),
+                _circleBtn(
+                  Icons.notifications_rounded,
+                  () => context.push(StudentRouteList.notifications.route),
+                ),
+                const SizedBox(width: 10),
                 Builder(
                   builder: (ctx) => _circleBtn(
                     Icons.menu_rounded,

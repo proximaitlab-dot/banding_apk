@@ -68,6 +68,11 @@ import '../../features/student_portal/my_exams/data/repositories/exam_repository
 import '../../features/student_portal/my_exams/domain/repositories/exam_repository.dart';
 import '../../features/student_portal/my_exams/domain/usecases/get_my_exams.dart';
 import '../../features/student_portal/my_exams/presentation/bloc/exam_bloc.dart';
+import '../../features/student_portal/notifications/data/datasources/notification_remote_data_source.dart';
+import '../../features/student_portal/notifications/data/repositories/notification_repository_impl.dart';
+import '../../features/student_portal/notifications/domain/repositories/notification_repository.dart';
+import '../../features/student_portal/notifications/domain/usecases/get_notifications.dart';
+import '../../features/student_portal/notifications/presentation/bloc/notification_bloc.dart';
 
 final sl = GetIt.instance;
 
@@ -241,6 +246,16 @@ Future<void> init() async {
   );
   sl.registerLazySingleton<ExamRemoteDataSource>(
     () => ExamRemoteDataSourceImpl(dio: sl(), authLocalDataSource: sl()),
+  );
+
+  // Notifications Feature
+  sl.registerFactory(() => NotificationBloc(getNotifications: sl()));
+  sl.registerLazySingleton(() => GetNotifications(sl()));
+  sl.registerLazySingleton<NotificationRepository>(
+    () => NotificationRepositoryImpl(remoteDataSource: sl()),
+  );
+  sl.registerLazySingleton<NotificationRemoteDataSource>(
+    () => NotificationRemoteDataSourceImpl(dio: sl(), authLocalDataSource: sl()),
   );
 
   // Home Feature
