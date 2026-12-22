@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../../core/widgets/app_back_button.dart';
 import '../../../../../core/widgets/app_bottom_nav.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../../core/di/injection_container.dart';
@@ -72,7 +73,7 @@ class _ResultHistoryViewState extends State<ResultHistoryView> {
         elevation: 0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back, color: Colors.black),
-          onPressed: () => Navigator.of(context).pop(),
+          onPressed: () => AppBackButton.handle(context),
         ),
         actions: [
           IconButton(

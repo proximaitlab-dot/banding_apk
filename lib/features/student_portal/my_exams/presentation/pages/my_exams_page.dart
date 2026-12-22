@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../../../core/di/injection_container.dart';
 import '../../../../../core/theme/colors.dart';
 import '../../../../../core/widgets/app_bottom_nav.dart';
+import '../../../../../core/widgets/app_back_button.dart';
 import '../../domain/entities/exam_item.dart';
 import '../bloc/exam_bloc.dart';
 import '../bloc/exam_event.dart';
@@ -21,10 +22,7 @@ class MyExamsPage extends StatelessWidget {
         backgroundColor: AppColors.background,
         appBar: AppBar(
           title: const Text('My Exams'),
-          leading: IconButton(
-            icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
-            onPressed: () => Navigator.of(context).maybePop(),
-          ),
+          leading: const AppBackButton(),
         ),
         body: const _MyExamsView(),
         bottomNavigationBar: const AppBottomNav(),

@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../../../core/di/injection_container.dart';
 import '../../../../../core/theme/colors.dart';
 import '../../../../../core/widgets/app_bottom_nav.dart';
+import '../../../../../core/widgets/app_back_button.dart';
 import '../../domain/entities/live_class_item.dart';
 import '../bloc/live_class_bloc.dart';
 import '../bloc/live_class_event.dart';
@@ -21,10 +22,7 @@ class LiveClassPage extends StatelessWidget {
         backgroundColor: AppColors.background,
         appBar: AppBar(
           title: const Text('Live Class'),
-          leading: IconButton(
-            icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
-            onPressed: () => Navigator.of(context).maybePop(),
-          ),
+          leading: const AppBackButton(),
         ),
         body: const _LiveClassView(),
         bottomNavigationBar: const AppBottomNav(),
