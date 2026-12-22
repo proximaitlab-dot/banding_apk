@@ -23,10 +23,9 @@ class AppDrawer extends StatelessWidget {
 
     return Drawer(
       backgroundColor: AppColors.background,
-      child: SafeArea(
-        child: Column(
+      child: Column(
           children: [
-            _header(),
+            _header(context),
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.symmetric(vertical: 8),
@@ -61,23 +60,30 @@ class AppDrawer extends StatelessWidget {
                 ],
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.all(14),
-              child: Text(
-                'Coaching Sheba • Proxima IT Lab',
-                style: TextStyle(fontSize: 11, color: AppColors.muted),
+            SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.all(14),
+                child: Text(
+                  'Coaching Sheba • Proxima IT Lab',
+                  style: TextStyle(fontSize: 11, color: AppColors.muted),
+                ),
               ),
             ),
           ],
         ),
-      ),
     );
   }
 
-  Widget _header() {
+  Widget _header(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
+      padding: EdgeInsets.fromLTRB(
+        20,
+        24 + MediaQuery.of(context).padding.top,
+        20,
+        24,
+      ),
       decoration: const BoxDecoration(gradient: AppColors.heroGradient),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

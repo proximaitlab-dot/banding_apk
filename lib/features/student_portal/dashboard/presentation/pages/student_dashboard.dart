@@ -42,33 +42,35 @@ class StudentDashboardView extends StatelessWidget {
             return _ErrorView(message: state.message);
           } else if (state is StudentDashboardSuccess) {
             final data = state.data;
-            return RefreshIndicator(
-              color: AppColors.primary,
-              onRefresh: () async {
-                context.read<StudentDashboardBloc>().add(
-                  LoadStudentDashboardData(),
-                );
-              },
-              child: SingleChildScrollView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _Hero(
-                      name: data.studentName ?? user?.name ?? "Student",
-                      studentId: data.studentId?.toString(),
-                      instituteName: data.studentInstituteName,
-                      className: data.className,
-                      batchNames: data.batches
-                          .map((b) => b.batchName ?? "N/A")
-                          .toList(),
-                      profilePic: data.studentProfilePic,
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
+            // Header fixed (উপরে), footer fixed (CustomScaffold), শুধু body scroll।
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _Hero(
+                  name: data.studentName ?? user?.name ?? "Student",
+                  studentId: data.studentId?.toString(),
+                  instituteName: data.studentInstituteName,
+                  className: data.className,
+                  batchNames: data.batches
+                      .map((b) => b.batchName ?? "N/A")
+                      .toList(),
+                  profilePic: data.studentProfilePic,
+                ),
+                Expanded(
+                  child: RefreshIndicator(
+                    color: AppColors.primary,
+                    onRefresh: () async {
+                      context.read<StudentDashboardBloc>().add(
+                        LoadStudentDashboardData(),
+                      );
+                    },
+                    child: SingleChildScrollView(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
                           _sectionTitle("Quick Access"),
                           const SizedBox(height: 14),
                           _quickAccessGrid(context),
@@ -124,9 +126,10 @@ class StudentDashboardView extends StatelessWidget {
                         ],
                       ),
                     ),
-                  ],
+                  ),
                 ),
               ),
+                ],
             );
           }
 
@@ -479,26 +482,40 @@ class _Hero extends StatelessWidget {
             // top bar
             Row(
               children: [
+                Container(
+                  width: 44,
+                  height: 44,
+                  padding: const EdgeInsets.all(6),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(13),
+                  ),
+                  child: Image.asset(
+                    'assets/images/logo.png',
+                    fit: BoxFit.contain,
+                  ),
+                ),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        'Welcome back,',
+                      const Text(
+                        'Coaching Sheba',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          fontSize: 13,
-                          color: Colors.white.withOpacity(0.85),
+                          fontSize: 17,
+                          fontWeight: FontWeight.w800,
+                          color: Colors.white,
                         ),
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 19,
-                          fontWeight: FontWeight.w800,
-                          color: Colors.white,
+                        'Student Portal',
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          color: Colors.white.withOpacity(0.85),
                         ),
                       ),
                     ],
