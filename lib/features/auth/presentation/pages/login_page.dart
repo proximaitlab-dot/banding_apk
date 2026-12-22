@@ -99,6 +99,20 @@ class _LoginPageState extends State<LoginPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          const Text(
+            "Welcome Back 👋",
+            style: TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.w800,
+              color: AppColors.ink,
+            ),
+          ),
+          const SizedBox(height: 2),
+          const Text(
+            "Login to continue your learning",
+            style: TextStyle(fontSize: 12.5, color: AppColors.muted),
+          ),
+          const SizedBox(height: 18),
           AppInput(
             title: "Student Login ID",
             hintText: "Enter your login ID",
@@ -245,21 +259,34 @@ class _LoginHeader extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 18),
-                  const Text(
-                    "Welcome Back 👋",
-                    style: TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.w800,
-                      color: Colors.white,
-                      letterSpacing: .2,
+                  RichText(
+                    text: const TextSpan(
+                      children: [
+                        TextSpan(
+                          text: "Coaching",
+                          style: TextStyle(
+                            fontSize: 26,
+                            fontWeight: FontWeight.w800,
+                            color: Colors.white,
+                          ),
+                        ),
+                        TextSpan(
+                          text: "Sheba",
+                          style: TextStyle(
+                            fontSize: 26,
+                            fontWeight: FontWeight.w800,
+                            color: AppColors.orange,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    "Sign in to continue to your account",
+                    "Smart Coaching এর Smart Solution",
                     style: TextStyle(
-                      fontSize: 13.5,
-                      color: Colors.white.withOpacity(0.85),
+                      fontSize: 13,
+                      color: Colors.white.withOpacity(0.9),
                     ),
                   ),
                 ],
