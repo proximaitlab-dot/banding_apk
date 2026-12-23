@@ -19,7 +19,7 @@ class PaymentHistoryPage extends StatelessWidget {
       child: Scaffold(
         backgroundColor: AppColors.background,
         appBar: blueAppBar(context, 'Payment'),
-        bottomNavigationBar: const AppBottomNav(),
+        bottomNavigationBar: const AppBottomNav(currentIndex: 2),
         body: const _PaymentView(),
       ),
     );

@@ -7,7 +7,7 @@ class StudentProfilePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      bottomNavigationBar: const AppBottomNav(),
+      bottomNavigationBar: const AppBottomNav(currentIndex: 4),
       appBar: AppBar(title: const Text('Student Profile')),
       body: const Center(child: Text('Profile Page')),
     );

@@ -3,9 +3,10 @@ import 'package:go_router/go_router.dart';
 import '../constants/student_route_list.dart';
 import '../theme/colors.dart';
 
-/// Home page footer — Home · Courses · Notice · Profile (reference design)।
+/// Home page footer — Home · Result · Payment · Attendance · Profile.
+/// currentIndex: 0=Home, 1=Result, 2=Payment, 3=Attendance, 4=Profile।
+/// -1 দিলে কোনো ট্যাব হাইলাইট হবে না (footer-বহির্ভূত পেজের জন্য)।
 class AppBottomNav extends StatelessWidget {
-  /// 0=Home, 1=Courses, 2=Notice, 3=Profile
   final int currentIndex;
   const AppBottomNav({super.key, this.currentIndex = 0});
 
@@ -16,12 +17,15 @@ class AppBottomNav extends StatelessWidget {
         context.go(StudentRouteList.dashboard.route);
         break;
       case 1:
-        context.go(StudentRouteList.my_courses.route);
+        context.go(StudentRouteList.result_history.route);
         break;
       case 2:
-        context.go(StudentRouteList.notifications.route);
+        context.go(StudentRouteList.payment_history.route);
         break;
       case 3:
+        context.go(StudentRouteList.attendance_history.route);
+        break;
+      case 4:
         context.go('/student-profile');
         break;
     }
@@ -48,11 +52,13 @@ class AppBottomNav extends StatelessWidget {
           child: Row(
             children: [
               _item(context, 0, Icons.home_rounded, Icons.home_outlined, 'Home'),
-              _item(context, 1, Icons.menu_book_rounded,
-                  Icons.menu_book_outlined, 'Courses'),
-              _item(context, 2, Icons.notifications_rounded,
-                  Icons.notifications_outlined, 'Notice'),
-              _item(context, 3, Icons.person_rounded,
+              _item(context, 1, Icons.emoji_events_rounded,
+                  Icons.emoji_events_outlined, 'Result'),
+              _item(context, 2, Icons.account_balance_wallet_rounded,
+                  Icons.account_balance_wallet_outlined, 'Payment'),
+              _item(context, 3, Icons.event_available_rounded,
+                  Icons.event_available_outlined, 'Attendance'),
+              _item(context, 4, Icons.person_rounded,
                   Icons.person_outline_rounded, 'Profile'),
             ],
           ),
@@ -73,12 +79,14 @@ class AppBottomNav extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(on ? active : inactive, color: color, size: 24),
+            Icon(on ? active : inactive, color: color, size: 23),
             const SizedBox(height: 3),
             Text(
               label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontSize: 11,
+                fontSize: 10,
                 fontWeight: on ? FontWeight.w700 : FontWeight.w500,
                 color: color,
               ),

@@ -20,7 +20,7 @@ class NotificationsPage extends StatelessWidget {
       child: Scaffold(
         backgroundColor: AppColors.background,
         appBar: blueAppBar(context, 'Notices'),
-        bottomNavigationBar: const AppBottomNav(currentIndex: 2),
+        bottomNavigationBar: const AppBottomNav(currentIndex: -1),
         body: const _NoticesView(),
       ),
     );

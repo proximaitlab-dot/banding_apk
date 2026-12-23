@@ -23,7 +23,7 @@ class AttendanceHistoryPage extends StatelessWidget {
       child: Scaffold(
         backgroundColor: AppColors.background,
         appBar: blueAppBar(context, 'Attendance'),
-        bottomNavigationBar: const AppBottomNav(),
+        bottomNavigationBar: const AppBottomNav(currentIndex: 3),
         body: const _AttendanceView(),
       ),
     );

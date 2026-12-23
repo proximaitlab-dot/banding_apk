@@ -22,7 +22,7 @@ class MyExamsPage extends StatelessWidget {
         backgroundColor: AppColors.background,
         appBar: blueAppBar(context, 'Online Exam'),
         body: const _ExamsView(),
-        bottomNavigationBar: const AppBottomNav(),
+        bottomNavigationBar: const AppBottomNav(currentIndex: -1),
       ),
     );
   }

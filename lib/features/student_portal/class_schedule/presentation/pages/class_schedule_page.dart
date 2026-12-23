@@ -17,7 +17,7 @@ class ClassSchedulePage extends StatelessWidget {
     return BlocProvider(
       create: (_) => sl<ClassScheduleBloc>()..add(GetClassSchedulesEvent()),
       child: Scaffold(
-      bottomNavigationBar: const AppBottomNav(),
+      bottomNavigationBar: const AppBottomNav(currentIndex: -1),
         backgroundColor: Colors.grey[50],
         appBar: AppBar(
           title: const Text(

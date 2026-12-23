@@ -25,7 +25,7 @@ class RecordClassPage extends StatelessWidget {
           leading: const AppBackButton(),
         ),
         body: const _RecordClassView(),
-        bottomNavigationBar: const AppBottomNav(),
+        bottomNavigationBar: const AppBottomNav(currentIndex: -1),
       ),
     );
   }

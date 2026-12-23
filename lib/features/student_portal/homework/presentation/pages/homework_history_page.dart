@@ -23,7 +23,7 @@ class HomeworkHistoryPage extends StatelessWidget {
       child: Scaffold(
         backgroundColor: AppColors.background,
         appBar: blueAppBar(context, 'Homework'),
-        bottomNavigationBar: const AppBottomNav(),
+        bottomNavigationBar: const AppBottomNav(currentIndex: -1),
         body: const _HomeworkView(),
       ),
     );

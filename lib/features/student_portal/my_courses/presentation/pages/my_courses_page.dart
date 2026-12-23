@@ -46,7 +46,7 @@ class _MyCoursesPageState extends State<MyCoursesPage> {
           ),
         ],
       ),
-      bottomNavigationBar: const AppBottomNav(currentIndex: 1),
+      bottomNavigationBar: const AppBottomNav(currentIndex: -1),
       body: Column(
         children: [
           SizedBox(

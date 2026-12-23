@@ -30,7 +30,7 @@ class LiveClassPage extends StatelessWidget {
           ),
         ]),
         body: const _LiveClassView(),
-        bottomNavigationBar: const AppBottomNav(),
+        bottomNavigationBar: const AppBottomNav(currentIndex: -1),
       ),
     );
   }

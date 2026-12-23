@@ -13,7 +13,7 @@ class SettingsPage extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: blueAppBar(context, 'Settings'),
-      bottomNavigationBar: const AppBottomNav(currentIndex: 3),
+      bottomNavigationBar: const AppBottomNav(currentIndex: -1),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [

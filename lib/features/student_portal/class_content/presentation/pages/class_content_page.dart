@@ -25,7 +25,7 @@ class ClassContentPage extends StatelessWidget {
           leading: const AppBackButton(),
         ),
         body: const _ClassContentView(),
-        bottomNavigationBar: const AppBottomNav(),
+        bottomNavigationBar: const AppBottomNav(currentIndex: -1),
       ),
     );
   }

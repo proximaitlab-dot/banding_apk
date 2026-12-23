@@ -22,7 +22,7 @@ class ResultHistoryPage extends StatelessWidget {
       child: Scaffold(
         backgroundColor: AppColors.background,
         appBar: blueAppBar(context, 'Exam Result'),
-        bottomNavigationBar: const AppBottomNav(),
+        bottomNavigationBar: const AppBottomNav(currentIndex: 1),
         body: const _ResultView(),
       ),
     );
