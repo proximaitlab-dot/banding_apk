@@ -98,21 +98,21 @@ class StudentDashboardView extends StatelessWidget {
     final items = <_Tile>[
       _Tile('Live Class', Icons.play_circle_fill_rounded, AppColors.primary,
           () => context.push(StudentRouteList.live_class.route)),
-      _Tile('My Courses', Icons.menu_book_rounded, AppColors.teal,
+      _Tile('My Courses', Icons.menu_book_rounded, AppColors.primary,
           () => context.push(StudentRouteList.my_courses.route)),
-      _Tile('Online Exam', Icons.assignment_rounded, AppColors.green,
+      _Tile('Online Exam', Icons.assignment_rounded, AppColors.teal,
           () => context.push(StudentRouteList.my_exams.route)),
-      _Tile('Attendance', Icons.event_available_rounded, AppColors.purple,
+      _Tile('Attendance', Icons.event_available_rounded, AppColors.primary,
           () => context.push(StudentRouteList.attendance_history.route)),
-      _Tile('Homework', Icons.description_rounded, AppColors.orange,
+      _Tile('Homework', Icons.assignment_turned_in_rounded, AppColors.primary,
           () => context.push(StudentRouteList.homework_history.route)),
-      _Tile('Results', Icons.bar_chart_rounded, AppColors.pink,
+      _Tile('Results', Icons.bar_chart_rounded, AppColors.purple,
           () => context.push(StudentRouteList.result_history.route)),
-      _Tile('Notices', Icons.notifications_rounded, AppColors.danger,
+      _Tile('Notices', Icons.notifications_rounded, AppColors.orange,
           () => context.push(StudentRouteList.notifications.route)),
-      _Tile('Payment', Icons.credit_card_rounded, AppColors.secondary,
+      _Tile('Payment', Icons.credit_card_rounded, AppColors.primary,
           () => context.push(StudentRouteList.payment_history.route)),
-      _Tile('Profile', Icons.person_rounded, AppColors.primaryDeep,
+      _Tile('Profile', Icons.person_rounded, AppColors.primary,
           () => context.push('/student-profile')),
     ];
     return GridView.count(
@@ -440,14 +440,24 @@ class _Banner extends StatelessWidget {
               ],
             ),
           ),
-          Container(
-            width: 56,
-            height: 56,
-            decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.18),
-              borderRadius: BorderRadius.circular(16),
+          const SizedBox(width: 10),
+          // ডান পাশের illustration — assets/images/banner.png দিলে বসবে,
+          // না থাকলে সুন্দর fallback আইকন।
+          SizedBox(
+            width: 92,
+            height: 78,
+            child: Image.asset(
+              'assets/images/banner.png',
+              fit: BoxFit.contain,
+              errorBuilder: (_, __, ___) => Container(
+                decoration: BoxDecoration(
+                  color: Colors.white.withOpacity(0.18),
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: const Icon(Icons.auto_stories_rounded,
+                    color: Colors.white, size: 34),
+              ),
             ),
-            child: const Icon(Icons.send_rounded, color: Colors.white, size: 28),
           ),
         ],
       ),
