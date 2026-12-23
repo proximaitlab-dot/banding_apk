@@ -34,8 +34,8 @@ class StudentDashboardView extends StatelessWidget {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
         statusBarColor: Colors.transparent,
-        statusBarIconBrightness: Brightness.dark,
-        statusBarBrightness: Brightness.light,
+        statusBarIconBrightness: Brightness.light,
+        statusBarBrightness: Brightness.dark,
       ),
       child: CustomScaffold(
         showAppBar: false,
@@ -181,10 +181,12 @@ class _TopBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
+    return Container(
+      decoration: const BoxDecoration(gradient: AppColors.heroGradient),
+      child: SafeArea(
       bottom: false,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(14, 8, 14, 8),
+        padding: const EdgeInsets.fromLTRB(14, 8, 14, 14),
         child: Row(
           children: [
             Builder(
@@ -193,9 +195,18 @@ class _TopBar extends StatelessWidget {
                 () => Scaffold.of(ctx).openDrawer(),
               ),
             ),
-            const SizedBox(width: 6),
-            const ServerLogo(size: 30),
-            const SizedBox(width: 7),
+            const SizedBox(width: 10),
+            Container(
+              width: 34,
+              height: 34,
+              padding: const EdgeInsets.all(4),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: const ServerLogo(size: 26),
+            ),
+            const SizedBox(width: 9),
             RichText(
               text: const TextSpan(
                 children: [
@@ -204,7 +215,7 @@ class _TopBar extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 19,
                       fontWeight: FontWeight.w800,
-                      color: AppColors.ink,
+                      color: Colors.white,
                     ),
                   ),
                   TextSpan(
@@ -253,6 +264,7 @@ class _TopBar extends StatelessWidget {
           ],
         ),
       ),
+      ),
     );
   }
 
@@ -262,17 +274,10 @@ class _TopBar extends StatelessWidget {
           width: 42,
           height: 42,
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: Colors.white.withOpacity(0.18),
             borderRadius: BorderRadius.circular(13),
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.ink.withOpacity(0.06),
-                blurRadius: 10,
-                offset: const Offset(0, 4),
-              ),
-            ],
           ),
-          child: Icon(icon, color: AppColors.ink, size: 22),
+          child: Icon(icon, color: Colors.white, size: 22),
         ),
       );
 }
@@ -316,11 +321,6 @@ class _ProfileCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  'আসসালামু আলাইকুম,',
-                  style: TextStyle(fontSize: 12, color: AppColors.muted),
-                ),
-                const SizedBox(height: 2),
                 Text(
                   name,
                   maxLines: 1,
