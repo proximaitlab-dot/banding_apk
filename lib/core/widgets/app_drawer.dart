@@ -41,8 +41,6 @@ class AppDrawer extends StatelessWidget {
                       AppColors.purple, () => context.go(StudentRouteList.record_class.route)),
                   _item(context, Icons.folder_rounded, 'ক্লাস কনটেন্ট',
                       AppColors.primary, () => context.go(StudentRouteList.class_content.route)),
-                  _item(context, Icons.assignment_rounded, 'আমার পরীক্ষা',
-                      AppColors.orange, () => context.go(StudentRouteList.my_exams.route)),
                   _item(context, Icons.calendar_month_rounded, 'রুটিন',
                       AppColors.purple, () => context.go(StudentRouteList.class_schedule.route)),
                   _item(context, Icons.access_time_filled_rounded, 'অ্যাটেন্ডেন্স',
