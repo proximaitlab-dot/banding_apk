@@ -7,6 +7,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../auth/presentation/bloc/login_bloc.dart';
+import '../../../class_schedule/domain/entities/class_schedule.dart';
+import '../../../homework/domain/entities/homework.dart';
 import '../../../student/presentation/bloc/student_dashboard_bloc.dart';
 import '../../../student/presentation/bloc/student_dashboard_state.dart';
 import '../../../../../core/di/injection_container.dart';
@@ -80,6 +82,8 @@ class StudentDashboardView extends StatelessWidget {
                           const _Banner(),
                           const SizedBox(height: 18),
                           _grid(context),
+                          _todaySection(context, data.todayClasses),
+                          _homeworkSection(context, data.homeworks),
                         ],
                       ),
                     ),
@@ -174,6 +178,186 @@ class StudentDashboardView extends StatelessWidget {
     );
   }
 }
+
+// ---------------- Home sections ----------------
+Widget _sectionHeader(String title, VoidCallback onSeeAll) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 22, bottom: 10),
+      child: Row(
+        children: [
+          Text(title,
+              style: const TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.ink)),
+          const Spacer(),
+          GestureDetector(
+            onTap: onSeeAll,
+            child: const Text('See All',
+                style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.primary)),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _todaySection(BuildContext context, List<ClassSchedule> classes) {
+    if (classes.isEmpty) return const SizedBox.shrink();
+    final show = classes.take(3).toList();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _sectionHeader("Today's Class",
+            () => context.push(StudentRouteList.class_schedule.route)),
+        ...show.map((c) => Container(
+              margin: const EdgeInsets.only(bottom: 10),
+              padding: const EdgeInsets.all(13),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: AppColors.line),
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    width: 42,
+                    height: 42,
+                    decoration: BoxDecoration(
+                        color: AppColors.primary.withOpacity(0.12),
+                        borderRadius: BorderRadius.circular(11)),
+                    child: const Icon(Icons.menu_book_rounded,
+                        color: AppColors.primary, size: 21),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          c.subjectName.isNotEmpty ? c.subjectName : 'Class',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.ink),
+                        ),
+                        if (c.room.isNotEmpty || c.teacherName.isNotEmpty) ...[
+                          const SizedBox(height: 2),
+                          Text(
+                            [c.teacherName, c.room]
+                                .where((e) => e.isNotEmpty)
+                                .join(' • '),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                                fontSize: 11.5, color: AppColors.muted),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                  if (c.startTime.isNotEmpty)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 5),
+                      decoration: BoxDecoration(
+                          color: AppColors.primary.withOpacity(0.1),
+                          borderRadius: BorderRadius.circular(8)),
+                      child: Text(c.startTime,
+                          style: const TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.primary)),
+                    ),
+                ],
+              ),
+            )),
+      ],
+    );
+  }
+
+  Widget _homeworkSection(BuildContext context, List<Homework> homeworks) {
+    if (homeworks.isEmpty) return const SizedBox.shrink();
+    final show = homeworks.take(3).toList();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _sectionHeader('Homework',
+            () => context.push(StudentRouteList.homework_history.route)),
+        ...show.map((h) {
+          final submitted =
+              h.submissionStatus.toLowerCase().contains('submit');
+          return Container(
+            margin: const EdgeInsets.only(bottom: 10),
+            padding: const EdgeInsets.all(13),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: AppColors.line),
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: 42,
+                  height: 42,
+                  decoration: BoxDecoration(
+                      color: AppColors.orange.withOpacity(0.12),
+                      borderRadius: BorderRadius.circular(11)),
+                  child: const Icon(Icons.description_rounded,
+                      color: AppColors.orange, size: 21),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(h.title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.ink)),
+                      if (h.subject.isNotEmpty || h.homeworkDate.isNotEmpty) ...[
+                        const SizedBox(height: 2),
+                        Text(
+                          [h.subject, if (h.homeworkDate.isNotEmpty) 'Due: ${h.homeworkDate}']
+                              .where((e) => e.isNotEmpty)
+                              .join(' • '),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                              fontSize: 11.5, color: AppColors.muted),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+                  decoration: BoxDecoration(
+                      color: (submitted ? AppColors.green : AppColors.orange)
+                          .withOpacity(0.12),
+                      borderRadius: BorderRadius.circular(8)),
+                  child: Text(submitted ? 'Done' : 'Due',
+                      style: TextStyle(
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w800,
+                          color:
+                              submitted ? AppColors.green : AppColors.orange)),
+                ),
+              ],
+            ),
+          );
+        }),
+      ],
+    );
+  }
 
 // ---------------- Top bar (fixed) ----------------
 class _TopBar extends StatelessWidget {
