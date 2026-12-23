@@ -68,4 +68,9 @@ class StudentRouteList {
     "my_courses",
     "/student/my-courses",
   );
+
+  static const settings = _RouteItem(
+    "settings",
+    "/student/settings",
+  );
 }

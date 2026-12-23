@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import '../../../../../core/theme/colors.dart';
 import '../../../../../core/widgets/app_bottom_nav.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
-import '../../../../../core/di/injection_container.dart';
-import '../../../../../core/theme/theme_cubit.dart';
-import '../../../../auth/domain/repositories/auth_repository.dart';
+import '../../../../../core/widgets/blue_app_bar.dart';
 
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key});
@@ -12,87 +11,117 @@ class SettingsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      bottomNavigationBar: const AppBottomNav(),
-      appBar: AppBar(title: const Text('Settings'), centerTitle: true),
+      backgroundColor: AppColors.background,
+      appBar: blueAppBar(context, 'Settings'),
+      bottomNavigationBar: const AppBottomNav(currentIndex: 3),
       body: ListView(
-        padding: const EdgeInsets.all(16.0),
+        padding: const EdgeInsets.all(16),
         children: [
-          // _buildSectionHeader(context, 'Preferences'),
-          // Card(
-          //   elevation: 2,
-          //   shape: RoundedRectangleBorder(
-          //     borderRadius: BorderRadius.circular(12),
-          //   ),
-          //   child: Column(
-          //     children: [
-          //       BlocBuilder<ThemeCubit, ThemeMode>(
-          //         builder: (context, themeMode) {
-          //           final isDark = themeMode == ThemeMode.dark;
-          //           return SwitchListTile(
-          //             title: const Text('Dark Mode'),
-          //             secondary: Icon(
-          //               isDark ? Icons.dark_mode : Icons.light_mode,
-          //             ),
-          //             value: isDark,
-          //             onChanged: (value) {
-          //               context.read<ThemeCubit>().toggleTheme(value);
-          //             },
-          //           );
-          //         },
-          //       ),
-          //     ],
-          //   ),
-          // ),
-          const SizedBox(height: 20),
-          _buildSectionHeader(context, 'Account'),
-          Card(
-            elevation: 2,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Column(
-              children: [
-                ListTile(
-                  leading: const Icon(Icons.person),
-                  title: const Text('Profile'),
-                  trailing: const Icon(Icons.arrow_forward_ios, size: 16),
-                  onTap: () {
-                    // Navigate to Profile Page
-                    // context.push('/profile'); // Assuming route exists or will exist
-                  },
-                ),
-                const Divider(height: 1),
-                ListTile(
-                  leading: const Icon(Icons.logout, color: Colors.red),
-                  title: const Text(
-                    'Logout',
-                    style: TextStyle(color: Colors.red),
-                  ),
-                  onTap: () async {
-                    await sl<AuthRepository>().logout();
-                    if (context.mounted) {
-                      context.go('/login');
-                    }
-                  },
-                ),
-              ],
-            ),
+          _row(
+            icon: Icons.lock_outline_rounded,
+            color: AppColors.primary,
+            title: 'Change Password',
+            onTap: () => _soon(context),
+          ),
+          _row(
+            icon: Icons.notifications_none_rounded,
+            color: AppColors.orange,
+            title: 'Notification Settings',
+            onTap: () => _soon(context),
+          ),
+          _row(
+            icon: Icons.language_rounded,
+            color: AppColors.teal,
+            title: 'Language (Bangla / English)',
+            onTap: () => _soon(context),
+          ),
+          _row(
+            icon: Icons.info_outline_rounded,
+            color: AppColors.purple,
+            title: 'About CoachingSheba',
+            onTap: () => _about(context),
+          ),
+          _row(
+            icon: Icons.call_outlined,
+            color: AppColors.green,
+            title: 'Contact Us',
+            onTap: () => _contact(context),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildSectionHeader(BuildContext context, String title) {
+  Widget _row({
+    required IconData icon,
+    required Color color,
+    required String title,
+    required VoidCallback onTap,
+  }) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 4.0),
-      child: Text(
-        title,
-        style: Theme.of(context).textTheme.titleMedium?.copyWith(
-          fontWeight: FontWeight.bold,
-          color: Theme.of(context).colorScheme.primary,
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Material(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(14),
+          onTap: onTap,
+          child: Container(
+            padding: const EdgeInsets.all(13),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: AppColors.line),
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                      color: color.withOpacity(0.14),
+                      borderRadius: BorderRadius.circular(11)),
+                  child: Icon(icon, color: color, size: 21),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Text(title,
+                      style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.ink)),
+                ),
+                const Icon(Icons.chevron_right_rounded, color: AppColors.muted),
+              ],
+            ),
+          ),
         ),
       ),
     );
+  }
+
+  void _soon(BuildContext context) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('শীঘ্রই আসছে')),
+    );
+  }
+
+  void _about(BuildContext context) {
+    showAboutDialog(
+      context: context,
+      applicationName: 'CoachingSheba',
+      applicationVersion: 'Student Portal',
+      applicationLegalese: 'A Product of Proxima IT Lab',
+      children: const [
+        SizedBox(height: 10),
+        Text('স্মার্ট কোচিং এর স্মার্ট সমাধান।'),
+      ],
+    );
+  }
+
+  Future<void> _contact(BuildContext context) async {
+    final uri = Uri.parse('mailto:support@coachingsheba.com');
+    try {
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } catch (_) {}
   }
 }

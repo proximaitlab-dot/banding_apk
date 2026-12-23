@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
-import '../../../../../core/widgets/app_back_button.dart';
-import '../../../../../core/widgets/app_bottom_nav.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../../core/di/injection_container.dart';
+import '../../../../../core/theme/colors.dart';
+import '../../../../../core/widgets/app_bottom_nav.dart';
+import '../../../../../core/widgets/blue_app_bar.dart';
 import '../../domain/entities/payment.dart';
 import '../bloc/payment_bloc.dart';
 import '../bloc/payment_event.dart';
@@ -16,246 +17,173 @@ class PaymentHistoryPage extends StatelessWidget {
     return BlocProvider(
       create: (_) => sl<PaymentBloc>()..add(GetPaymentHistoryEvent()),
       child: Scaffold(
-      bottomNavigationBar: const AppBottomNav(),
-        backgroundColor: Colors.grey[50],
-        appBar: AppBar(
-          title: const Text(
-            'Payment History',
-            style: TextStyle(color: Colors.black),
-          ),
-          backgroundColor: Colors.white,
-          elevation: 0,
-          leading: IconButton(
-            icon: const Icon(Icons.arrow_back, color: Colors.black),
-            onPressed: () => AppBackButton.handle(context),
-          ),
-        ),
-        body: const PaymentHistoryView(),
+        backgroundColor: AppColors.background,
+        appBar: blueAppBar(context, 'Payment'),
+        bottomNavigationBar: const AppBottomNav(),
+        body: const _PaymentView(),
       ),
     );
   }
 }
 
-class PaymentHistoryView extends StatelessWidget {
-  const PaymentHistoryView({super.key});
+class _PaymentView extends StatelessWidget {
+  const _PaymentView();
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<PaymentBloc, PaymentState>(
-      builder: (context, state) {
-        if (state is PaymentLoading) {
-          return const Center(child: CircularProgressIndicator());
-        } else if (state is PaymentError) {
-          return Center(
-            child: Text(
-              state.message,
-              style: TextStyle(color: Colors.red[400]),
-            ),
-          );
-        } else if (state is PaymentLoaded) {
-          if (state.paymentList.isEmpty) {
-            return _buildEmptyState();
-          }
-          return ListView.separated(
-            padding: const EdgeInsets.all(16),
-            itemCount: state.paymentList.length,
-            separatorBuilder: (context, index) => const SizedBox(height: 12),
-            itemBuilder: (context, index) {
-              return _buildPaymentCard(state.paymentList[index]);
-            },
-          );
-        }
-        return const SizedBox.shrink();
-      },
-    );
-  }
-
-  Widget _buildEmptyState() {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(Icons.payment, size: 64, color: Colors.grey[400]),
-          const SizedBox(height: 16),
-          Text(
-            'No payment history found',
-            style: TextStyle(
-              fontSize: 18,
-              color: Colors.grey[600],
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildPaymentCard(Payment payment) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.04),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      _formatDate(payment.date),
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: Colors.grey[600],
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      _formatCategory(payment.category),
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.black87,
-                      ),
-                    ),
-                  ],
-                ),
-                Text(
-                  '৳${payment.amount}',
-                  style: const TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w800,
-                    color: Colors.green,
-                  ),
-                ),
-              ],
-            ),
-            const Divider(height: 24),
-            Row(
-              mainAxisAlignment: payment.status.toLowerCase() == 'pending'
-                  ? MainAxisAlignment.end
-                  : MainAxisAlignment.spaceBetween,
-              children: [
-                if (payment.status.toLowerCase() != 'pending')
-                  _buildInfoItem(
-                    Icons.confirmation_number,
-                    'TrxID: ${payment.transactionId}',
-                  ),
-                _buildStatusChip(payment.status),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                _buildInfoItem(
-                  Icons.payment,
-                  'Method: ${payment.paymentMethod}',
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  String _formatCategory(String category) {
-    return category
-        .split('_')
-        .map(
-          (word) => word.isNotEmpty
-              ? '${word[0].toUpperCase()}${word.substring(1)}'
-              : '',
-        )
-        .join(' ');
-  }
-
-  String _formatDate(String dateStr) {
-    if (dateStr.isEmpty) return 'N/A';
-    try {
-      final date = DateTime.parse(dateStr);
-      const months = [
-        'Jan',
-        'Feb',
-        'Mar',
-        'Apr',
-        'May',
-        'Jun',
-        'Jul',
-        'Aug',
-        'Sep',
-        'Oct',
-        'Nov',
-        'Dec',
-      ];
-      return '${months[date.month - 1]} ${date.year}';
-    } catch (_) {
-      return dateStr;
-    }
-  }
-
-  Widget _buildInfoItem(IconData icon, String text) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
+    return Column(
       children: [
-        Icon(icon, size: 14, color: Colors.grey[400]),
-        const SizedBox(width: 4),
-        Text(
-          text,
-          style: TextStyle(
-            fontSize: 12,
-            color: Colors.grey[600],
-            fontWeight: FontWeight.w500,
+        _balanceCard(),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(18, 18, 18, 8),
+          child: Row(
+            children: const [
+              Text('Transaction History',
+                  style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.ink)),
+              Spacer(),
+              Text('See All',
+                  style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.primary)),
+            ],
+          ),
+        ),
+        Expanded(
+          child: BlocBuilder<PaymentBloc, PaymentState>(
+            builder: (context, state) {
+              if (state is PaymentLoading || state is PaymentInitial) {
+                return const Center(child: CircularProgressIndicator());
+              }
+              if (state is PaymentError) {
+                return Center(
+                  child: Text(state.message,
+                      style: const TextStyle(color: AppColors.muted)),
+                );
+              }
+              if (state is PaymentLoaded) {
+                if (state.paymentList.isEmpty) {
+                  return const Center(
+                    child: Text('No transactions yet',
+                        style: TextStyle(color: Color(0xFF94A3B8))),
+                  );
+                }
+                return ListView.separated(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                  itemCount: state.paymentList.length,
+                  separatorBuilder: (_, __) => const SizedBox(height: 10),
+                  itemBuilder: (_, i) => _txRow(state.paymentList[i]),
+                );
+              }
+              return const SizedBox.shrink();
+            },
           ),
         ),
       ],
     );
   }
 
-  Widget _buildStatusChip(String status) {
-    Color color;
-    switch (status.toLowerCase()) {
-      case 'completed':
-      case 'paid':
-        color = const Color(0xFF22C55E); // Green
-        status = 'Paid';
-        break;
-      case 'pending':
-        color = const Color(0xFFF59E0B); // Amber
-        status = 'Pending';
-        break;
-      case 'failed':
-        color = const Color(0xFFEF4444); // Red
-        break;
-      default:
-        color = Colors.grey;
-    }
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-        color: color.withOpacity(0.1),
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Text(
-        status.toUpperCase(),
-        style: TextStyle(
-          color: color,
-          fontSize: 10,
-          fontWeight: FontWeight.bold,
+  Widget _balanceCard() => Padding(
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            gradient: AppColors.heroGradient,
+            borderRadius: BorderRadius.circular(18),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 46,
+                height: 46,
+                decoration: BoxDecoration(
+                    color: Colors.white.withOpacity(0.2),
+                    borderRadius: BorderRadius.circular(13)),
+                child: const Icon(Icons.account_balance_wallet_rounded,
+                    color: Colors.white, size: 24),
+              ),
+              const SizedBox(width: 14),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Your Balance',
+                      style: TextStyle(
+                          fontSize: 12,
+                          color: Colors.white.withOpacity(0.9))),
+                  const SizedBox(height: 2),
+                  const Text('৳ 0.00',
+                      style: TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w800,
+                          color: Colors.white)),
+                ],
+              ),
+              const Spacer(),
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(20)),
+                child: const Text('Add Money',
+                    style: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.primary)),
+              ),
+            ],
+          ),
         ),
+      );
+
+  Widget _txRow(Payment p) {
+    final paid = p.status.toLowerCase().contains('paid') ||
+        p.status.toLowerCase().contains('success') ||
+        p.status.toLowerCase().contains('complete');
+    final color = paid ? AppColors.green : AppColors.orange;
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.line),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 38,
+            height: 38,
+            decoration:
+                BoxDecoration(color: color.withOpacity(0.14), shape: BoxShape.circle),
+            child: Icon(paid ? Icons.check_rounded : Icons.schedule_rounded,
+                color: color, size: 19),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(p.category.isNotEmpty ? p.category : 'Payment',
+                    style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.ink)),
+                if (p.date.isNotEmpty) ...[
+                  const SizedBox(height: 2),
+                  Text(p.date,
+                      style: const TextStyle(
+                          fontSize: 10.5, color: AppColors.muted)),
+                ],
+              ],
+            ),
+          ),
+          Text('৳ ${p.amount}',
+              style: TextStyle(
+                  fontSize: 13.5, fontWeight: FontWeight.w800, color: color)),
+        ],
       ),
     );
   }

@@ -55,6 +55,8 @@ class AppDrawer extends StatelessWidget {
                       AppColors.primaryDeep, () => context.go(StudentRouteList.class_task_report.route)),
                   _item(context, Icons.monetization_on_rounded, 'পেমেন্ট',
                       AppColors.orange, () => context.go(StudentRouteList.payment_history.route)),
+                  _item(context, Icons.settings_rounded, 'সেটিংস',
+                      AppColors.muted, () => context.go(StudentRouteList.settings.route)),
                   const Divider(height: 20, indent: 16, endIndent: 16),
                   _item(context, Icons.logout_rounded, 'লগ আউট',
                       AppColors.danger, () => _logout(context), danger: true),
