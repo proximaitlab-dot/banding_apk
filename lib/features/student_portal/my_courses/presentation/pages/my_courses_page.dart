@@ -120,13 +120,20 @@ class _MyCoursesPageState extends State<MyCoursesPage> {
       child: Row(
         children: [
           Container(
-            width: 54,
-            height: 54,
+            width: 62,
+            height: 62,
             decoration: BoxDecoration(
-              color: c.color.withOpacity(0.12),
-              borderRadius: BorderRadius.circular(15),
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  c.color,
+                  Color.lerp(c.color, Colors.white, 0.28)!,
+                ],
+              ),
+              borderRadius: BorderRadius.circular(16),
             ),
-            child: Icon(c.icon, color: c.color, size: 28),
+            child: Icon(c.icon, color: Colors.white, size: 32),
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -136,7 +143,7 @@ class _MyCoursesPageState extends State<MyCoursesPage> {
                 Text(
                   c.name,
                   style: const TextStyle(
-                    fontSize: 15,
+                    fontSize: 15.5,
                     fontWeight: FontWeight.w800,
                     color: AppColors.ink,
                   ),
@@ -146,30 +153,24 @@ class _MyCoursesPageState extends State<MyCoursesPage> {
                   c.chapters,
                   style: const TextStyle(fontSize: 12, color: AppColors.muted),
                 ),
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                    Expanded(
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(6),
-                        child: LinearProgressIndicator(
-                          value: c.progress,
-                          minHeight: 7,
-                          backgroundColor: AppColors.line,
-                          valueColor: AlwaysStoppedAnimation(c.color),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Text(
-                      '${(c.progress * 100).round()}%',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w800,
-                        color: c.color,
-                      ),
-                    ),
-                  ],
+                const SizedBox(height: 7),
+                Text(
+                  'Progress: ${(c.progress * 100).round()}%',
+                  style: const TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFF475569),
+                  ),
+                ),
+                const SizedBox(height: 5),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(6),
+                  child: LinearProgressIndicator(
+                    value: c.progress,
+                    minHeight: 7,
+                    backgroundColor: AppColors.line,
+                    valueColor: AlwaysStoppedAnimation(c.color),
+                  ),
                 ),
               ],
             ),
