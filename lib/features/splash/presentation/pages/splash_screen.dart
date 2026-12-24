@@ -57,24 +57,99 @@ class _SplashScreenState extends State<SplashScreen> {
         systemNavigationBarIconBrightness: Brightness.light,
       ),
       child: Scaffold(
-        backgroundColor: AppColors.primaryDeep,
-        body: SizedBox.expand(
-          child: Image.asset(
-            'assets/images/splash_full.png',
-            fit: BoxFit.cover,
-            alignment: Alignment.center,
-            errorBuilder: (_, __, ___) => Container(
-              color: AppColors.primary,
-              alignment: Alignment.center,
-              child: const Text(
-                'CoachingSheba',
-                style: TextStyle(
-                  fontSize: 26,
-                  fontWeight: FontWeight.w800,
-                  color: Colors.white,
+        body: Container(
+          width: double.infinity,
+          height: double.infinity,
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                AppColors.secondary,
+                AppColors.primary,
+                AppColors.primaryDeep,
+              ],
+              stops: [0.0, 0.5, 1.0],
+            ),
+          ),
+          child: Stack(
+            children: [
+              // ─── নিচে ছাত্রদের ছবি (আর্টওয়ার্ক থেকে) ───
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                child: IgnorePointer(
+                  child: Image.asset(
+                    'assets/images/splash_students.png',
+                    fit: BoxFit.fitWidth,
+                    alignment: Alignment.bottomCenter,
+                    errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                  ),
                 ),
               ),
-            ),
+
+              SafeArea(
+                child: Column(
+                  children: [
+                    const Spacer(flex: 4),
+                    // ─── CoachingSheba logo (crisp) — cap-এর জায়গায় ───
+                    Image.asset(
+                      'assets/images/logo.png',
+                      width: 130,
+                      height: 130,
+                      fit: BoxFit.contain,
+                      errorBuilder: (_, __, ___) => const Icon(
+                        Icons.school_rounded,
+                        color: Colors.white,
+                        size: 90,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    RichText(
+                      text: const TextSpan(
+                        children: [
+                          TextSpan(
+                            text: 'Coaching',
+                            style: TextStyle(
+                              fontSize: 33,
+                              fontWeight: FontWeight.w800,
+                              color: Colors.white,
+                            ),
+                          ),
+                          TextSpan(
+                            text: 'Sheba',
+                            style: TextStyle(
+                              fontSize: 33,
+                              fontWeight: FontWeight.w800,
+                              color: AppColors.orange,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      'স্মার্ট কোচিং এর স্মার্ট সমাধান',
+                      style: TextStyle(
+                        fontSize: 15,
+                        color: Colors.white.withOpacity(0.92),
+                      ),
+                    ),
+                    const SizedBox(height: 26),
+                    const SizedBox(
+                      width: 26,
+                      height: 26,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2.5,
+                        valueColor: AlwaysStoppedAnimation(Colors.white),
+                      ),
+                    ),
+                    const Spacer(flex: 6),
+                  ],
+                ),
+              ),
+            ],
           ),
         ),
       ),
