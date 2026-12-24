@@ -93,42 +93,53 @@ class _SplashScreenState extends State<SplashScreen> {
                 child: Column(
                   children: [
                     const Spacer(flex: 4),
-                    // ─── CoachingSheba logo (crisp) — cap-এর জায়গায় ───
-                    Image.asset(
-                      'assets/images/logo.png',
-                      width: 130,
-                      height: 130,
-                      fit: BoxFit.contain,
-                      errorBuilder: (_, __, ___) => const Icon(
-                        Icons.school_rounded,
+                    // ─── CoachingSheba logo (crisp) সাদা টাইলে — cap-এর জায়গায় ───
+                    Container(
+                      width: 128,
+                      height: 128,
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
                         color: Colors.white,
-                        size: 90,
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    RichText(
-                      text: const TextSpan(
-                        children: [
-                          TextSpan(
-                            text: 'Coaching',
-                            style: TextStyle(
-                              fontSize: 33,
-                              fontWeight: FontWeight.w800,
-                              color: Colors.white,
-                            ),
-                          ),
-                          TextSpan(
-                            text: 'Sheba',
-                            style: TextStyle(
-                              fontSize: 33,
-                              fontWeight: FontWeight.w800,
-                              color: AppColors.orange,
-                            ),
+                        borderRadius: BorderRadius.circular(30),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.18),
+                            blurRadius: 26,
+                            offset: const Offset(0, 14),
                           ),
                         ],
                       ),
+                      child: Image.asset(
+                        'assets/images/logo.png',
+                        fit: BoxFit.contain,
+                        errorBuilder: (_, __, ___) => const Icon(
+                          Icons.school_rounded,
+                          color: AppColors.primary,
+                          size: 70,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    // ─── CoachingSheba — smart, সাদা ───
+                    const Text(
+                      'CoachingSheba',
+                      style: TextStyle(
+                        fontSize: 32,
+                        fontWeight: FontWeight.w800,
+                        color: Colors.white,
+                        letterSpacing: 0.5,
+                      ),
                     ),
                     const SizedBox(height: 8),
+                    Container(
+                      width: 48,
+                      height: 3,
+                      decoration: BoxDecoration(
+                        color: AppColors.orange,
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
                     Text(
                       'স্মার্ট কোচিং এর স্মার্ট সমাধান',
                       style: TextStyle(
