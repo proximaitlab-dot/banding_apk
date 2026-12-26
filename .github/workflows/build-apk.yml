@@ -41,13 +41,6 @@ jobs:
       - name: Build split APKs
         run: flutter build apk --split-per-abi --release
 
-      - name: Upload APK (download from this run's Artifacts)
-        uses: actions/upload-artifact@v4
-        with:
-          name: coaching-sheba-apk
-          path: build/app/outputs/flutter-apk/*.apk
-          if-no-files-found: error
-
       - name: Publish APK to apk-build branch
         run: |
           mkdir -p /tmp/apkout
