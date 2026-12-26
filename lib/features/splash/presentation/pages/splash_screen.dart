@@ -93,30 +93,16 @@ class _SplashScreenState extends State<SplashScreen> {
                 child: Column(
                   children: [
                     const Spacer(flex: 4),
-                    // ─── CoachingSheba logo (crisp) সাদা টাইলে — cap-এর জায়গায় ───
-                    Container(
+                    // ─── CoachingSheba logo (সরাসরি, কোনো সাদা টাইল/বর্ডার ছাড়া) ───
+                    Image.asset(
+                      'assets/images/logo.png',
                       width: 128,
                       height: 128,
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
+                      fit: BoxFit.contain,
+                      errorBuilder: (_, __, ___) => const Icon(
+                        Icons.school_rounded,
                         color: Colors.white,
-                        borderRadius: BorderRadius.circular(30),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.18),
-                            blurRadius: 26,
-                            offset: const Offset(0, 14),
-                          ),
-                        ],
-                      ),
-                      child: Image.asset(
-                        'assets/images/logo.png',
-                        fit: BoxFit.contain,
-                        errorBuilder: (_, __, ___) => const Icon(
-                          Icons.school_rounded,
-                          color: AppColors.primary,
-                          size: 70,
-                        ),
+                        size: 90,
                       ),
                     ),
                     const SizedBox(height: 20),
