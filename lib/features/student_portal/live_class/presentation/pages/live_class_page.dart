@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:url_launcher/url_launcher.dart';
-
 import '../../../../../core/constants/student_route_list.dart';
 import '../../../../../core/di/injection_container.dart';
 import '../../../../../core/theme/colors.dart';
+import '../../../../../core/webview/in_app_viewer_page.dart';
 import '../../../../../core/widgets/app_bottom_nav.dart';
 import '../../../../../core/widgets/blue_app_bar.dart';
 import '../../domain/entities/live_class_item.dart';
@@ -202,13 +201,9 @@ String _mon(int m) => const [
       'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
     ][m];
 
-Future<void> _join(BuildContext context, String url) async {
+void _join(BuildContext context, String url) {
   if (url.isEmpty) return;
-  final uri = Uri.tryParse(url);
-  if (uri == null) return;
-  try {
-    await launchUrl(uri, mode: LaunchMode.externalApplication);
-  } catch (_) {}
+  openInApp(context, url, title: 'Live Class');
 }
 
 class _FeaturedCard extends StatelessWidget {

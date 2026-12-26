@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:url_launcher/url_launcher.dart';
+import '../../../../../core/webview/in_app_viewer_page.dart';
 
 import '../../../../../core/di/injection_container.dart';
 import '../../../../../core/theme/colors.dart';
@@ -121,9 +121,8 @@ class _RecordCard extends StatelessWidget {
   final RecordClassItem item;
   const _RecordCard({required this.item});
 
-  Future<void> _watch(BuildContext context) async {
-    final uri = Uri.tryParse(item.link);
-    if (uri == null || item.link.isEmpty) {
+  void _watch(BuildContext context) {
+    if (item.link.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('No video link.'),
@@ -132,26 +131,7 @@ class _RecordCard extends StatelessWidget {
       );
       return;
     }
-    try {
-      final ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
-      if (!ok && context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Could not open the video.'),
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
-      }
-    } catch (_) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Could not open the video.'),
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
-      }
-    }
+    openInApp(context, item.link, title: 'Recorded Class');
   }
 
   @override

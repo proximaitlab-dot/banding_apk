@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:url_launcher/url_launcher.dart';
+import '../../../../../core/webview/in_app_viewer_page.dart';
 
 import '../../../../../core/di/injection_container.dart';
 import '../../../../../core/theme/colors.dart';
@@ -145,9 +145,8 @@ class _ContentCard extends StatelessWidget {
     }
   }
 
-  Future<void> _open(BuildContext context) async {
-    final uri = Uri.tryParse(item.openUrl);
-    if (uri == null || item.openUrl.isEmpty) {
+  void _open(BuildContext context) {
+    if (item.openUrl.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('No file to open.'),
@@ -156,26 +155,7 @@ class _ContentCard extends StatelessWidget {
       );
       return;
     }
-    try {
-      final ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
-      if (!ok && context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Could not open the file.'),
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
-      }
-    } catch (_) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Could not open the file.'),
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
-      }
-    }
+    openInApp(context, item.openUrl, title: 'Class Content');
   }
 
   @override
