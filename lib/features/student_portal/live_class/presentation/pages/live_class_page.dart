@@ -203,7 +203,7 @@ String _mon(int m) => const [
 
 void _join(BuildContext context, String url) {
   if (url.isEmpty) return;
-  openInApp(context, url, title: 'Live Class');
+  openInApp(context, url, title: 'Live Class', needsMedia: true);
 }
 
 class _FeaturedCard extends StatelessWidget {

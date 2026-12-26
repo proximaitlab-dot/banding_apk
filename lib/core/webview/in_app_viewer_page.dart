@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:permission_handler/permission_handler.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_flutter_android/webview_flutter_android.dart';
 
@@ -9,11 +10,14 @@ import '../widgets/blue_app_bar.dart';
 /// অ্যাপের ভেতরেই (header + footer + body) যেকোনো লিংক/ভিডিও/ফাইল খোলে।
 /// বাইরের ব্রাউজারে যায় না, URL বার নেই (ছাত্র লিংক পায় না),
 /// লং-প্রেস/সিলেকশন বন্ধ, YouTube ব্র্যান্ডিং/লোগো লুকানো।
-void openInApp(BuildContext context, String url, {String title = ''}) {
+/// needsMedia=true (Zoom live class) হলে ক্যামেরা/মাইক permission চাওয়া হয়।
+void openInApp(BuildContext context, String url,
+    {String title = '', bool needsMedia = false}) {
   if (url.trim().isEmpty) return;
   Navigator.of(context).push(
     MaterialPageRoute(
-      builder: (_) => InAppViewerPage(url: url, title: title),
+      builder: (_) =>
+          InAppViewerPage(url: url, title: title, needsMedia: needsMedia),
     ),
   );
 }
@@ -21,7 +25,13 @@ void openInApp(BuildContext context, String url, {String title = ''}) {
 class InAppViewerPage extends StatefulWidget {
   final String url;
   final String title;
-  const InAppViewerPage({super.key, required this.url, this.title = ''});
+  final bool needsMedia;
+  const InAppViewerPage({
+    super.key,
+    required this.url,
+    this.title = '',
+    this.needsMedia = false,
+  });
 
   @override
   State<InAppViewerPage> createState() => _InAppViewerPageState();
@@ -80,9 +90,16 @@ class _InAppViewerPageState extends State<InAppViewerPage> {
     return null;
   }
 
+  Future<void> _requestMedia() async {
+    try {
+      await [Permission.camera, Permission.microphone].request();
+    } catch (_) {}
+  }
+
   @override
   void initState() {
     super.initState();
+    if (widget.needsMedia) _requestMedia();
     final controller = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
       ..setBackgroundColor(Colors.black)
