@@ -15,6 +15,11 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
+      - name: Apply branding (branding/brand.json)
+        run: |
+          python3 -m pip install --quiet Pillow
+          python3 tool/rebrand.py
+
       - name: Set up Java 17
         uses: actions/setup-java@v4
         with:

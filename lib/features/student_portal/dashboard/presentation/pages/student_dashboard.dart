@@ -14,6 +14,7 @@ import '../../../notifications/presentation/bloc/notification_event.dart';
 import '../../../notifications/presentation/bloc/notification_state.dart';
 import '../../../student/presentation/bloc/student_dashboard_bloc.dart';
 import '../../../student/presentation/bloc/student_dashboard_state.dart';
+import '../../../../../core/branding/app_branding.dart';
 import '../../../../../core/di/injection_container.dart';
 import '../../../../../core/i18n/app_lang.dart';
 
@@ -384,26 +385,16 @@ class _TopBar extends StatelessWidget {
             const SizedBox(width: 10),
             const ServerLogo(size: 38),
             const SizedBox(width: 9),
-            RichText(
-              text: const TextSpan(
-                children: [
-                  TextSpan(
-                    text: 'Coaching',
-                    style: TextStyle(
-                      fontSize: 19,
-                      fontWeight: FontWeight.w800,
-                      color: Colors.white,
-                    ),
-                  ),
-                  TextSpan(
-                    text: 'Sheba',
-                    style: TextStyle(
-                      fontSize: 19,
-                      fontWeight: FontWeight.w800,
-                      color: AppColors.orange,
-                    ),
-                  ),
-                ],
+            Flexible(
+              child: Text(
+                AppBranding.name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 19,
+                  fontWeight: FontWeight.w800,
+                  color: Colors.white,
+                ),
               ),
             ),
             const Spacer(),

@@ -7,7 +7,7 @@
     <uses-feature android:name="android.hardware.camera" android:required="false"/>
     <uses-feature android:name="android.hardware.microphone" android:required="false"/>
     <application
-        android:label="Coaching Sheba"
+        android:label="CoachingSheba"
         android:name="${applicationName}"
         android:icon="@mipmap/launcher_icon">
         <activity

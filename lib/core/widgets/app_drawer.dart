@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../constants/student_route_list.dart';
 import '../di/injection_container.dart';
+import '../branding/app_branding.dart';
 import '../i18n/app_lang.dart';
 import '../theme/colors.dart';
 import 'server_logo.dart';
@@ -67,7 +68,7 @@ class AppDrawer extends StatelessWidget {
               child: Padding(
                 padding: const EdgeInsets.all(14),
                 child: Text(
-                  'Coaching Sheba • Proxima IT Lab',
+                  '${AppBranding.name} • ${AppBranding.poweredBy}',
                   style: TextStyle(fontSize: 11, color: AppColors.muted),
                 ),
               ),
@@ -97,11 +98,11 @@ class AppDrawer extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Coaching Sheba',
+                Text(
+                  AppBranding.name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
+                  style: const TextStyle(
                     color: Colors.white,
                     fontSize: 18,
                     fontWeight: FontWeight.w800,

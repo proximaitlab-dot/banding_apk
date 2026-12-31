@@ -1,4 +1,5 @@
 import 'package:coachingsheba/features/auth/presentation/bloc/login_bloc.dart';
+import 'core/branding/app_branding.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -55,7 +56,7 @@ class MyApp extends StatelessWidget {
             builder: (context, _, __) {
               return MaterialApp.router(
                 debugShowCheckedModeBanner: false,
-                title: 'CoachingSheba',
+                title: AppBranding.name,
                 theme: ThemeConfig.lightTheme,
                 darkTheme: ThemeConfig.darkTheme,
                 themeMode: themeMode,

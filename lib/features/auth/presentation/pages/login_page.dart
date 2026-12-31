@@ -1,4 +1,5 @@
 import 'package:coachingsheba/core/constants/student_route_list.dart';
+import '../../../../core/branding/app_branding.dart';
 import 'package:coachingsheba/core/theme/colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -336,7 +337,7 @@ class ProfessionalFooter extends StatelessWidget {
             ),
             const SizedBox(width: 6),
             Text(
-              "Coaching Sheba",
+              AppBranding.name,
               style: TextStyle(
                 fontSize: 13.5,
                 fontWeight: FontWeight.w800,

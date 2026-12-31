@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/branding/app_branding.dart';
 import 'dart:io';
 import 'package:go_router/go_router.dart';
 import '../../../../core/widgets/app_drawer.dart';
@@ -56,7 +57,7 @@ class HomeDrawer extends StatelessWidget {
                   color: Theme.of(context).colorScheme.primary,
                 ),
                 child: const Text(
-                  'Coaching Sheba',
+                  AppBranding.name,
                   style: TextStyle(color: Colors.white, fontSize: 24),
                 ),
               );

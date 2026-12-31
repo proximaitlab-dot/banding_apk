@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../../../../core/branding/app_branding.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
@@ -174,7 +175,7 @@ class _SplashScreenState extends State<SplashScreen> {
                         child: FittedBox(
                           fit: BoxFit.scaleDown,
                           child: const Text(
-                            'CoachingSheba',
+                            AppBranding.name,
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               fontSize: 32,
@@ -198,7 +199,7 @@ class _SplashScreenState extends State<SplashScreen> {
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 24),
                         child: Text(
-                          'স্মার্ট কোচিং এর স্মার্ট সমাধান',
+                          AppBranding.tagline,
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             fontSize: 15,

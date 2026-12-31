@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../../core/branding/app_branding.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../../core/i18n/app_lang.dart';
@@ -186,7 +187,7 @@ class _SettingsPageState extends State<SettingsPage> {
   void _about(BuildContext context) {
     showAboutDialog(
       context: context,
-      applicationName: 'CoachingSheba',
+      applicationName: AppBranding.name,
       applicationVersion: 'Student Portal',
       applicationLegalese: 'A Product of Proxima IT Lab',
       children: const [
