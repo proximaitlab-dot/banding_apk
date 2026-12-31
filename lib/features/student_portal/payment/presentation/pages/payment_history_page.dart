@@ -33,7 +33,7 @@ class _PaymentView extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        _balanceCard(),
+        _balanceCard(context),
         Padding(
           padding: const EdgeInsets.fromLTRB(18, 18, 18, 8),
           child: Row(
@@ -86,7 +86,92 @@ class _PaymentView extends StatelessWidget {
     );
   }
 
-  Widget _balanceCard() => Padding(
+  void _showAddMoney(BuildContext context) {
+    final methods = [
+      ('bKash', Icons.account_balance_wallet_rounded, AppColors.pink),
+      ('Nagad', Icons.account_balance_wallet_rounded, AppColors.orange),
+      ('Rocket', Icons.account_balance_wallet_rounded, AppColors.purple),
+      ('Card / Bank', Icons.credit_card_rounded, AppColors.primary),
+    ];
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+      ),
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 44,
+                height: 4,
+                margin: const EdgeInsets.only(bottom: 14),
+                decoration: BoxDecoration(
+                    color: AppColors.line,
+                    borderRadius: BorderRadius.circular(2)),
+              ),
+              const Text('Add Money',
+                  style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.ink)),
+              const SizedBox(height: 2),
+              const Text('পেমেন্ট মেথড বেছে নিন',
+                  style: TextStyle(fontSize: 12.5, color: AppColors.muted)),
+              const SizedBox(height: 14),
+              ...methods.map((m) => Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(14),
+                      onTap: () {
+                        Navigator.pop(ctx);
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text('${m.$1} — শীঘ্রই আসছে')),
+                        );
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.all(13),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: AppColors.line),
+                        ),
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 40,
+                              height: 40,
+                              decoration: BoxDecoration(
+                                  color: m.$3.withOpacity(0.14),
+                                  borderRadius: BorderRadius.circular(11)),
+                              child: Icon(m.$2, color: m.$3, size: 21),
+                            ),
+                            const SizedBox(width: 13),
+                            Expanded(
+                              child: Text(m.$1,
+                                  style: const TextStyle(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w700,
+                                      color: AppColors.ink)),
+                            ),
+                            const Icon(Icons.chevron_right_rounded,
+                                color: AppColors.muted),
+                          ],
+                        ),
+                      ),
+                    ),
+                  )),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _balanceCard(BuildContext context) => Padding(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
         child: Container(
           padding: const EdgeInsets.all(16),
@@ -122,17 +207,20 @@ class _PaymentView extends StatelessWidget {
                 ],
               ),
               const Spacer(),
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(20)),
-                child: const Text('Add Money',
-                    style: TextStyle(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.primary)),
+              GestureDetector(
+                onTap: () => _showAddMoney(context),
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                  decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(20)),
+                  child: const Text('Add Money',
+                      style: TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.primary)),
+                ),
               ),
             ],
           ),

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../../core/widgets/app_bottom_nav.dart';
+import '../../../../../core/widgets/blue_app_bar.dart';
 import '../../domain/entities/result.dart';
 
 class ResultDetailsPage extends StatelessWidget {
@@ -13,7 +15,8 @@ class ResultDetailsPage extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: const Color(0xFFF7F9FC),
-      appBar: AppBar(title: const Text('Result Details')),
+      appBar: blueAppBar(context, 'Result Details'),
+      bottomNavigationBar: const AppBottomNav(currentIndex: 1),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [

@@ -60,7 +60,8 @@ class ThemeConfig {
       secondary: AppColors.secondary,
       surface: Colors.white,
     ),
-    textTheme: getTextTheme(isDark: false),
+    textTheme: getTextTheme(isDark: false)
+        .apply(fontFamilyFallback: const ['HindSiliguri']),
     appBarTheme: const AppBarTheme(
       backgroundColor: AppColors.background,
       foregroundColor: AppColors.ink,
@@ -126,7 +127,8 @@ class ThemeConfig {
       secondary: AppColors.secondaryDark,
       surface: Color(0xFF131C2E),
     ),
-    textTheme: getTextTheme(isDark: true),
+    textTheme: getTextTheme(isDark: true)
+        .apply(fontFamilyFallback: const ['HindSiliguri']),
     appBarTheme: const AppBarTheme(
       backgroundColor: Color(0xFF0B1220),
       foregroundColor: Colors.white,

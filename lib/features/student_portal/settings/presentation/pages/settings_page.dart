@@ -1,12 +1,46 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../../core/theme/colors.dart';
 import '../../../../../core/widgets/app_bottom_nav.dart';
 import '../../../../../core/widgets/blue_app_bar.dart';
 
-class SettingsPage extends StatelessWidget {
+const String kLangPrefKey = 'app_lang';
+
+class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
+
+  @override
+  State<SettingsPage> createState() => _SettingsPageState();
+}
+
+class _SettingsPageState extends State<SettingsPage> {
+  String _lang = 'bn';
+
+  @override
+  void initState() {
+    super.initState();
+    _loadLang();
+  }
+
+  Future<void> _loadLang() async {
+    try {
+      final p = await SharedPreferences.getInstance();
+      final v = p.getString(kLangPrefKey) ?? 'bn';
+      if (mounted) setState(() => _lang = v);
+    } catch (_) {}
+  }
+
+  Future<void> _setLang(String code) async {
+    try {
+      final p = await SharedPreferences.getInstance();
+      await p.setString(kLangPrefKey, code);
+    } catch (_) {}
+    if (mounted) setState(() => _lang = code);
+  }
+
+  String get _langLabel => _lang == 'en' ? 'English' : 'বাংলা';
 
   @override
   Widget build(BuildContext context) {
@@ -32,8 +66,9 @@ class SettingsPage extends StatelessWidget {
           _row(
             icon: Icons.language_rounded,
             color: AppColors.teal,
-            title: 'Language (Bangla / English)',
-            onTap: () => _soon(context),
+            title: 'Language',
+            trailingText: _langLabel,
+            onTap: _openLangDialog,
           ),
           _row(
             icon: Icons.info_outline_rounded,
@@ -52,10 +87,64 @@ class SettingsPage extends StatelessWidget {
     );
   }
 
+  void _openLangDialog() {
+    showDialog(
+      context: context,
+      builder: (ctx) {
+        String sel = _lang;
+        return StatefulBuilder(
+          builder: (ctx, setD) => AlertDialog(
+            title: const Text('Language / ভাষা'),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                RadioListTile<String>(
+                  value: 'bn',
+                  groupValue: sel,
+                  activeColor: AppColors.primary,
+                  title: const Text('বাংলা'),
+                  onChanged: (v) => setD(() => sel = v!),
+                ),
+                RadioListTile<String>(
+                  value: 'en',
+                  groupValue: sel,
+                  activeColor: AppColors.primary,
+                  title: const Text('English'),
+                  onChanged: (v) => setD(() => sel = v!),
+                ),
+              ],
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: const Text('Cancel'),
+              ),
+              ElevatedButton(
+                onPressed: () {
+                  Navigator.pop(ctx);
+                  _setLang(sel);
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(sel == 'en'
+                          ? 'Language set to English'
+                          : 'ভাষা বাংলা নির্বাচন করা হয়েছে'),
+                    ),
+                  );
+                },
+                child: const Text('Save'),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
   Widget _row({
     required IconData icon,
     required Color color,
     required String title,
+    String? trailingText,
     required VoidCallback onTap,
   }) {
     return Padding(
@@ -90,6 +179,14 @@ class SettingsPage extends StatelessWidget {
                           fontWeight: FontWeight.w700,
                           color: AppColors.ink)),
                 ),
+                if (trailingText != null) ...[
+                  Text(trailingText,
+                      style: const TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.primary)),
+                  const SizedBox(width: 6),
+                ],
                 const Icon(Icons.chevron_right_rounded, color: AppColors.muted),
               ],
             ),

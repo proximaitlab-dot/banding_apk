@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../../core/widgets/app_bottom_nav.dart';
+import '../../../../../core/widgets/blue_app_bar.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../../core/constants/app_strings.dart';
@@ -55,22 +56,12 @@ class StudentProfileView extends StatelessWidget {
     return Scaffold(
       bottomNavigationBar: const AppBottomNav(currentIndex: 4),
       backgroundColor: Colors.grey[50],
-      appBar: AppBar(
-        title: const Text(
-          'Profile',
-          style: TextStyle(fontWeight: FontWeight.bold),
+      appBar: blueAppBar(context, 'My Profile', actions: [
+        IconButton(
+          icon: const Icon(Icons.edit_outlined, color: Colors.white),
+          onPressed: () => _openEditProfile(context),
         ),
-        centerTitle: true,
-        elevation: 0,
-        backgroundColor: Colors.white,
-        foregroundColor: Colors.black87,
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.edit_outlined),
-            onPressed: () => _openEditProfile(context),
-          ),
-        ],
-      ),
+      ]),
       body: BlocBuilder<StudentProfileBloc, StudentProfileState>(
         builder: (context, state) {
           if (state is StudentProfileLoading) {

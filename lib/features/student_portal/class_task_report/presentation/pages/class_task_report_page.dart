@@ -1,10 +1,10 @@
-import 'package:curved_navigation_bar/curved_navigation_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../../../core/di/injection_container.dart';
-import '../../../../../core/widgets/header_widget.dart';
+import '../../../../../core/theme/colors.dart';
+import '../../../../../core/widgets/app_bottom_nav.dart';
+import '../../../../../core/widgets/blue_app_bar.dart';
 import '../bloc/task_report_bloc.dart';
 import '../bloc/task_report_event.dart';
 import '../bloc/task_report_state.dart';
@@ -66,68 +66,36 @@ class _ClassTaskReportPageState extends State<ClassTaskReportPage> {
     return BlocProvider<TaskReportBloc>.value(
       value: _taskReportBloc,
       child: Scaffold(
-        backgroundColor: const Color(0xFFF2F7F6),
-        appBar: const HeaderWidget(),
-        body: Container(
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [Color(0xFFE9F6F3), Color(0xFFF7FBFA), Color(0xFFEFF4FB)],
-            ),
-          ),
-          child: Column(
-            children: [
-              _buildMonthYearFilter(),
-              Expanded(
-                child: BlocBuilder<TaskReportBloc, TaskReportState>(
-                  builder: (context, state) {
-                    if (state is TaskReportLoading) {
-                      return const Center(child: CircularProgressIndicator());
-                    }
-                    if (state is TaskReportLoaded) {
-                      return Column(
-                        children: [
-                          _buildSummaryCard(state.report),
-                          Expanded(
-                            child: TaskReportTable(report: state.report),
-                          ),
-                        ],
-                      );
-                    }
-                    if (state is TaskReportError) {
-                      return _buildErrorState(context, state.message);
-                    }
-                    return const SizedBox.shrink();
-                  },
-                ),
+        backgroundColor: AppColors.background,
+        appBar: blueAppBar(context, 'Class Task Report'),
+        bottomNavigationBar: const AppBottomNav(currentIndex: -1),
+        body: Column(
+          children: [
+            _buildMonthYearFilter(),
+            Expanded(
+              child: BlocBuilder<TaskReportBloc, TaskReportState>(
+                builder: (context, state) {
+                  if (state is TaskReportLoading) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
+                  if (state is TaskReportLoaded) {
+                    return Column(
+                      children: [
+                        _buildSummaryCard(state.report),
+                        Expanded(
+                          child: TaskReportTable(report: state.report),
+                        ),
+                      ],
+                    );
+                  }
+                  if (state is TaskReportError) {
+                    return _buildErrorState(context, state.message);
+                  }
+                  return const SizedBox.shrink();
+                },
               ),
-            ],
-          ),
-        ),
-        bottomNavigationBar: CurvedNavigationBar(
-          index: 0,
-          height: 60.0,
-          items: const <Widget>[
-            Icon(Icons.home_outlined, size: 30, color: Colors.white),
-            Icon(Icons.person_outline, size: 30, color: Colors.white),
-            Icon(Icons.settings_outlined, size: 30, color: Colors.white),
+            ),
           ],
-          color: Colors.blue,
-          buttonBackgroundColor: Colors.blue,
-          backgroundColor: Colors.transparent,
-          animationCurve: Curves.easeInOut,
-          animationDuration: const Duration(milliseconds: 300),
-          onTap: (index) {
-            if (index == 0) {
-              context.go('/');
-            } else if (index == 1) {
-              context.go('/student-profile');
-            } else {
-              context.go('/setting-page');
-            }
-          },
-          letIndexChange: (_) => true,
         ),
       ),
     );

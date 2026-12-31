@@ -9,6 +9,9 @@ import 'package:go_router/go_router.dart';
 import '../../../../auth/presentation/bloc/login_bloc.dart';
 import '../../../class_schedule/domain/entities/class_schedule.dart';
 import '../../../homework/domain/entities/homework.dart';
+import '../../../notifications/presentation/bloc/notification_bloc.dart';
+import '../../../notifications/presentation/bloc/notification_event.dart';
+import '../../../notifications/presentation/bloc/notification_state.dart';
 import '../../../student/presentation/bloc/student_dashboard_bloc.dart';
 import '../../../student/presentation/bloc/student_dashboard_state.dart';
 import '../../../../../core/di/injection_container.dart';
@@ -414,36 +417,50 @@ class _TopBar extends StatelessWidget {
               ),
             ),
             const Spacer(),
-            Stack(
-              clipBehavior: Clip.none,
-              children: [
-                _iconBtn(
-                  Icons.notifications_rounded,
-                  () => context.push(StudentRouteList.notifications.route),
-                ),
-                Positioned(
-                  right: 2,
-                  top: 0,
-                  child: Container(
-                    padding: const EdgeInsets.all(4),
-                    decoration: const BoxDecoration(
-                      color: AppColors.danger,
-                      shape: BoxShape.circle,
-                    ),
-                    constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
-                    child: const Text(
-                      '2',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 9,
-                        fontWeight: FontWeight.w800,
-                        height: 1,
+            BlocProvider(
+              create: (_) => sl<NotificationBloc>()..add(LoadNotifications()),
+              child: BlocBuilder<NotificationBloc, NotificationState>(
+                builder: (context, nState) {
+                  int count = 0;
+                  if (nState is NotificationLoaded) {
+                    count = nState.items.where((e) => !e.isRead).length;
+                  }
+                  return Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      _iconBtn(
+                        Icons.notifications_rounded,
+                        () => context
+                            .push(StudentRouteList.notifications.route),
                       ),
-                    ),
-                  ),
-                ),
-              ],
+                      if (count > 0)
+                        Positioned(
+                          right: 2,
+                          top: 0,
+                          child: Container(
+                            padding: const EdgeInsets.all(4),
+                            decoration: const BoxDecoration(
+                              color: AppColors.danger,
+                              shape: BoxShape.circle,
+                            ),
+                            constraints: const BoxConstraints(
+                                minWidth: 16, minHeight: 16),
+                            child: Text(
+                              count > 99 ? '99+' : '$count',
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 9,
+                                fontWeight: FontWeight.w800,
+                                height: 1,
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  );
+                },
+              ),
             ),
           ],
         ),
