@@ -74,17 +74,75 @@ class _SplashScreenState extends State<SplashScreen> {
           ),
           child: Stack(
             children: [
-              // ─── নিচে ছাত্রদের ছবি (আর্টওয়ার্ক থেকে) ───
+              // ─── নিচে ছাত্রদের ছবি + crisp "Proxima IT Lab" ফুটার ───
               Positioned(
                 left: 0,
                 right: 0,
                 bottom: 0,
                 child: IgnorePointer(
-                  child: Image.asset(
-                    'assets/images/splash_students.png',
-                    fit: BoxFit.fitWidth,
-                    alignment: Alignment.bottomCenter,
-                    errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Image.asset(
+                        'assets/images/splash_students.png',
+                        fit: BoxFit.fitWidth,
+                        alignment: Alignment.bottomCenter,
+                        errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                      ),
+                      Container(
+                        width: double.infinity,
+                        color: Colors.white,
+                        padding: const EdgeInsets.only(
+                            top: 14, bottom: 22, left: 16, right: 16),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              'A Product of',
+                              style: TextStyle(
+                                fontSize: 11,
+                                letterSpacing: 1.5,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.muted,
+                              ),
+                            ),
+                            const SizedBox(height: 5),
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              children: [
+                                Container(
+                                  width: 22,
+                                  height: 22,
+                                  decoration: BoxDecoration(
+                                    color: AppColors.primary,
+                                    borderRadius: BorderRadius.circular(6),
+                                  ),
+                                  alignment: Alignment.center,
+                                  child: const Text(
+                                    'P',
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                const Text(
+                                  'Proxima IT Lab',
+                                  style: TextStyle(
+                                    fontSize: 17,
+                                    fontWeight: FontWeight.w800,
+                                    color: AppColors.ink,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
