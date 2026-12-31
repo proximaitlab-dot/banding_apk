@@ -50,12 +50,12 @@ s = mf.read_text(encoding="utf-8")
 s = re.sub(r'android:label="[^"]*"', f'android:label="{name}"', s, count=1)
 mf.write_text(s, encoding="utf-8"); log("AndroidManifest label")
 
-# 3) applicationId + namespace
+# 3) applicationId শুধু (namespace বদলানো যাবে না — MainActivity ওই package-এ
+#    থাকে, namespace বদলালে অ্যাপ খুলেই crash করে। applicationId আলাদা হওয়া বৈধ।)
 gf = Path("android/app/build.gradle.kts")
 s = gf.read_text(encoding="utf-8")
 s = re.sub(r'applicationId = "[^"]*"', f'applicationId = "{pkg}"', s)
-s = re.sub(r'namespace = "[^"]*"', f'namespace = "{pkg}"', s)
-gf.write_text(s, encoding="utf-8"); log("build.gradle.kts applicationId/namespace")
+gf.write_text(s, encoding="utf-8"); log("build.gradle.kts applicationId")
 
 # 4) primary colours
 cf = Path("lib/core/theme/colors.dart")

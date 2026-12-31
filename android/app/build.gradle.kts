@@ -6,7 +6,7 @@ plugins {
 }
 
 android {
-    namespace = "com.beacon.academiccare"
+    namespace = "com.example.coaching_sheba"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
