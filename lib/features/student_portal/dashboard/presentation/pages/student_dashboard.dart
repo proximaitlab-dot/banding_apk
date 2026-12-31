@@ -72,7 +72,7 @@ class StudentDashboardView extends StatelessWidget {
                           .add(LoadStudentDashboardData()),
                       child: ListView(
                         physics: const AlwaysScrollableScrollPhysics(),
-                        padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
+                        padding: const EdgeInsets.fromLTRB(16, 16, 16, 20),
                         children: [
                           _ProfileCard(
                             name: name,
@@ -81,8 +81,6 @@ class StudentDashboardView extends StatelessWidget {
                             institute: institute,
                             pic: pic,
                           ),
-                          const SizedBox(height: 16),
-                          const _Banner(),
                           const SizedBox(height: 18),
                           _grid(context),
                           _todaySection(context, data.todayClasses),
@@ -383,16 +381,7 @@ class _TopBar extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 10),
-            Container(
-              width: 34,
-              height: 34,
-              padding: const EdgeInsets.all(4),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: const ServerLogo(size: 26),
-            ),
+            const ServerLogo(size: 38),
             const SizedBox(width: 9),
             RichText(
               text: const TextSpan(
