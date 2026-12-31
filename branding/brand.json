@@ -1,9 +1,9 @@
 {
-  "appName": "Beacon Academic Care",
-  "tagline": "উৎকর্ষতা • সততা • ধারাবাহিকতা",
-  "packageId": "com.beacon.academiccare",
-  "primaryColor": "#1C2B7A",
-  "primaryDeepColor": "#121C57",
-  "splashColor": "#1C2B7A",
+  "appName": "Axcel Academy",
+  "tagline": "Dare to Dream, Destined to soar...",
+  "packageId": "com.axcel.academy",
+  "primaryColor": "#1C5FD6",
+  "primaryDeepColor": "#123C8F",
+  "splashColor": "#1C5FD6",
   "logo": "branding/assets/logo.png"
 }

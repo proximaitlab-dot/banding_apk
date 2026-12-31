@@ -6,10 +6,10 @@
 /// ─────────────────────────────────────────────────────────────
 class AppBranding {
   /// অ্যাপের ব্র্যান্ড নাম (header, splash, drawer, settings-এ দেখায়)
-  static const String name = 'Beacon Academic Care';
+  static const String name = 'Axcel Academy';
 
   /// splash-এর নিচের ট্যাগলাইন
-  static const String tagline = 'উৎকর্ষতা • সততা • ধারাবাহিকতা';
+  static const String tagline = 'Dare to Dream, Destined to soar...';
 
   /// ডেভেলপার ক্রেডিট (সব ব্র্যান্ডে এক)
   static const String poweredBy = 'Proxima IT Lab';
