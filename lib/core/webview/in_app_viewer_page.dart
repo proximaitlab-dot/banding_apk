@@ -6,6 +6,7 @@ import 'package:webview_flutter_android/webview_flutter_android.dart';
 import '../theme/colors.dart';
 import '../widgets/app_bottom_nav.dart';
 import '../widgets/blue_app_bar.dart';
+import 'youtube_viewer_page.dart';
 
 /// অ্যাপের ভেতরেই (header + footer + body) যেকোনো লিংক/ভিডিও/ফাইল খোলে।
 /// বাইরের ব্রাউজারে যায় না, URL বার নেই (ছাত্র লিংক পায় না),
@@ -14,10 +15,13 @@ import '../widgets/blue_app_bar.dart';
 void openInApp(BuildContext context, String url,
     {String title = '', bool needsMedia = false}) {
   if (url.trim().isEmpty) return;
+  // YouTube হলে dedicated player (Error 153 এড়াতে youtube_player_iframe)
+  final ytId = extractYouTubeId(url);
   Navigator.of(context).push(
     MaterialPageRoute(
-      builder: (_) =>
-          InAppViewerPage(url: url, title: title, needsMedia: needsMedia),
+      builder: (_) => ytId != null
+          ? YoutubeViewerPage(videoId: ytId, title: title)
+          : InAppViewerPage(url: url, title: title, needsMedia: needsMedia),
     ),
   );
 }
