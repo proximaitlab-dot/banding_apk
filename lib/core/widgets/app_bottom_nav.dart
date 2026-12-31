@@ -49,7 +49,7 @@ class AppBottomNav extends StatelessWidget {
       child: SafeArea(
         top: false,
         child: SizedBox(
-          height: 62,
+          height: 66,
           child: Row(
             children: [
               _item(context, 0, Icons.home_rounded, Icons.home_outlined, tr('home')),
@@ -71,28 +71,33 @@ class AppBottomNav extends StatelessWidget {
   Widget _item(BuildContext context, int index, IconData active,
       IconData inactive, String label) {
     final bool on = index == currentIndex;
-    final Color color = on ? AppColors.primary : Colors.grey.shade400;
+    final Color color = on ? AppColors.primary : const Color(0xFF55617A);
     return Expanded(
       child: InkWell(
         borderRadius: BorderRadius.circular(14),
         onTap: () => _go(context, index),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(on ? active : inactive, color: color, size: 23),
-            const SizedBox(height: 3),
-            Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 10,
-                fontWeight: on ? FontWeight.w700 : FontWeight.w500,
-                color: color,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 2),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(on ? active : inactive, color: color, size: 26),
+              const SizedBox(height: 3),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: on ? FontWeight.w700 : FontWeight.w600,
+                    color: color,
+                  ),
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
