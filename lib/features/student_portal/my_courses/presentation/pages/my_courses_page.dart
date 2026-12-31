@@ -3,6 +3,7 @@ import '../../../../../core/i18n/app_lang.dart';
 
 import '../../../../../core/theme/colors.dart';
 import '../../../../../core/widgets/app_bottom_nav.dart';
+import '../../../../../core/widgets/blue_app_bar.dart';
 import '../../../../../core/widgets/app_back_button.dart';
 
 /// My Courses — আপাতত UI (ডেমো ডেটা)। আসল ডেটা backend থেকে পরে আসবে।
@@ -37,12 +38,12 @@ class _MyCoursesPageState extends State<MyCoursesPage> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        title: const Text('My Courses'),
-        leading: const AppBackButton(),
+      appBar: blueAppBar(
+        context,
+        tr('my_courses'),
         actions: [
           IconButton(
-            icon: const Icon(Icons.search_rounded),
+            icon: const Icon(Icons.search_rounded, color: Colors.white),
             onPressed: () {},
           ),
         ],

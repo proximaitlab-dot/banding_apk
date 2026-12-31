@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../../../core/i18n/app_lang.dart';
 import '../../../../../core/widgets/app_back_button.dart';
 import '../../../../../core/widgets/app_bottom_nav.dart';
+import '../../../../../core/widgets/blue_app_bar.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../../core/di/injection_container.dart';
 import '../../domain/entities/class_schedule.dart';
@@ -20,18 +21,7 @@ class ClassSchedulePage extends StatelessWidget {
       child: Scaffold(
       bottomNavigationBar: const AppBottomNav(currentIndex: -1),
         backgroundColor: Colors.grey[50],
-        appBar: AppBar(
-          title: const Text(
-            'Class Schedule',
-            style: TextStyle(color: Colors.black),
-          ),
-          backgroundColor: Colors.white,
-          elevation: 0,
-          leading: IconButton(
-            icon: const Icon(Icons.arrow_back, color: Colors.black),
-            onPressed: () => AppBackButton.handle(context),
-          ),
-        ),
+        appBar: blueAppBar(context, tr('routine')),
         body: BlocBuilder<ClassScheduleBloc, ClassScheduleState>(
           builder: (context, state) {
             if (state is ClassScheduleLoading) {

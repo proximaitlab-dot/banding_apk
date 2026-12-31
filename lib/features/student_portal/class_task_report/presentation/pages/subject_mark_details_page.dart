@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../../core/widgets/blue_app_bar.dart';
 
 import '../../domain/entities/subject_mark.dart';
 
@@ -18,7 +19,7 @@ class SubjectMarkDetailsPage extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: const Color(0xFFF2F7F6),
-      appBar: AppBar(title: Text(subject.subjectName)),
+      appBar: blueAppBar(context, subject.subjectName),
       body: Container(
         decoration: const BoxDecoration(
           gradient: LinearGradient(

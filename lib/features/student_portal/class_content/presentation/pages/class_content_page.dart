@@ -6,7 +6,7 @@ import '../../../../../core/webview/in_app_viewer_page.dart';
 import '../../../../../core/di/injection_container.dart';
 import '../../../../../core/theme/colors.dart';
 import '../../../../../core/widgets/app_bottom_nav.dart';
-import '../../../../../core/widgets/app_back_button.dart';
+import '../../../../../core/widgets/blue_app_bar.dart';
 import '../../domain/entities/class_content_item.dart';
 import '../bloc/class_content_bloc.dart';
 import '../bloc/class_content_event.dart';
@@ -21,10 +21,7 @@ class ClassContentPage extends StatelessWidget {
       create: (_) => sl<ClassContentBloc>()..add(LoadClassContents()),
       child: Scaffold(
         backgroundColor: AppColors.background,
-        appBar: AppBar(
-          title: const Text('Class Content'),
-          leading: const AppBackButton(),
-        ),
+        appBar: blueAppBar(context, tr('class_content')),
         body: const _ClassContentView(),
         bottomNavigationBar: const AppBottomNav(currentIndex: -1),
       ),
