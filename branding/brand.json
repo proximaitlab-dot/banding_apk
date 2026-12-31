@@ -1,9 +1,9 @@
 {
-  "appName": "CoachingSheba",
-  "tagline": "স্মার্ট কোচিং এর স্মার্ট সমাধান",
-  "packageId": "com.example.coaching_sheba",
-  "primaryColor": "#2563EB",
-  "primaryDeepColor": "#1E3A8A",
-  "splashColor": "#2563EB",
+  "appName": "Beacon Academic Care",
+  "tagline": "উৎকর্ষতা • সততা • ধারাবাহিকতা",
+  "packageId": "com.beacon.academiccare",
+  "primaryColor": "#1C2B7A",
+  "primaryDeepColor": "#121C57",
+  "splashColor": "#1C2B7A",
   "logo": "branding/assets/logo.png"
 }

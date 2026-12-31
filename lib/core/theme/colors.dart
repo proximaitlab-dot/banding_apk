@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 /// 🎨 Coaching Sheba — Modern Education design palette (blue brand).
 class AppColors {
   // ---- Brand ----
-  static const primary = Color(0xFF2563EB);
-  static const primaryDeep = Color(0xFF1E3A8A);
+  static const primary = Color(0xFF1C2B7A);
+  static const primaryDeep = Color(0xFF121C57);
   static const secondary = Color(0xFF60A5FA);
 
   // ---- Surfaces ----
