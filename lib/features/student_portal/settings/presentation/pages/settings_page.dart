@@ -27,7 +27,7 @@ class _SettingsPageState extends State<SettingsPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: blueAppBar(context, 'Settings'),
+      appBar: blueAppBar(context, tr('settings')),
       bottomNavigationBar: const AppBottomNav(currentIndex: -1),
       body: ListView(
         padding: const EdgeInsets.all(16),
@@ -35,13 +35,13 @@ class _SettingsPageState extends State<SettingsPage> {
           _row(
             icon: Icons.lock_outline_rounded,
             color: AppColors.primary,
-            title: 'Change Password',
+            title: tr('change_password'),
             onTap: () => _soon(context),
           ),
           _row(
             icon: Icons.notifications_none_rounded,
             color: AppColors.orange,
-            title: 'Notification Settings',
+            title: tr('notification_settings'),
             onTap: () => _soon(context),
           ),
           _row(
@@ -54,13 +54,13 @@ class _SettingsPageState extends State<SettingsPage> {
           _row(
             icon: Icons.info_outline_rounded,
             color: AppColors.purple,
-            title: 'About CoachingSheba',
+            title: tr('about'),
             onTap: () => _about(context),
           ),
           _row(
             icon: Icons.call_outlined,
             color: AppColors.green,
-            title: 'Contact Us',
+            title: tr('contact_us'),
             onTap: () => _contact(context),
           ),
         ],
@@ -98,7 +98,7 @@ class _SettingsPageState extends State<SettingsPage> {
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx),
-                child: const Text('Cancel'),
+                child: Text(tr('cancel')),
               ),
               ElevatedButton(
                 onPressed: () {
@@ -112,7 +112,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     ),
                   );
                 },
-                child: const Text('Save'),
+                child: Text(tr('save')),
               ),
             ],
           ),
@@ -179,7 +179,7 @@ class _SettingsPageState extends State<SettingsPage> {
 
   void _soon(BuildContext context) {
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('শীঘ্রই আসছে')),
+      SnackBar(content: Text(tr('coming_soon'))),
     );
   }
 

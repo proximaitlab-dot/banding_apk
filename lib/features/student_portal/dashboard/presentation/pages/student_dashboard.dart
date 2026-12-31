@@ -15,6 +15,7 @@ import '../../../notifications/presentation/bloc/notification_state.dart';
 import '../../../student/presentation/bloc/student_dashboard_bloc.dart';
 import '../../../student/presentation/bloc/student_dashboard_state.dart';
 import '../../../../../core/di/injection_container.dart';
+import '../../../../../core/i18n/app_lang.dart';
 
 class StudentDashboard extends StatelessWidget {
   const StudentDashboard({super.key});
@@ -92,7 +93,7 @@ class StudentDashboardView extends StatelessWidget {
                 ],
               );
             }
-            return const Center(child: CircularProgressIndicator());
+            return Center(child: CircularProgressIndicator());
           },
         ),
       ),
@@ -101,23 +102,23 @@ class StudentDashboardView extends StatelessWidget {
 
   Widget _grid(BuildContext context) {
     final items = <_Tile>[
-      _Tile('Live Class', Icons.play_circle_fill_rounded, AppColors.primary,
+      _Tile(tr('live_class'), Icons.play_circle_fill_rounded, AppColors.primary,
           () => context.push(StudentRouteList.live_class.route)),
-      _Tile('My Courses', Icons.menu_book_rounded, AppColors.primary,
+      _Tile(tr('my_courses'), Icons.menu_book_rounded, AppColors.primary,
           () => context.push(StudentRouteList.my_courses.route)),
-      _Tile('Recorded', Icons.play_circle_outline_rounded, AppColors.teal,
+      _Tile(tr('recorded'), Icons.play_circle_outline_rounded, AppColors.teal,
           () => context.push(StudentRouteList.record_class.route)),
-      _Tile('Attendance', Icons.event_available_rounded, AppColors.primary,
+      _Tile(tr('attendance'), Icons.event_available_rounded, AppColors.primary,
           () => context.push(StudentRouteList.attendance_history.route)),
-      _Tile('Homework', Icons.assignment_turned_in_rounded, AppColors.primary,
+      _Tile(tr('homework'), Icons.assignment_turned_in_rounded, AppColors.primary,
           () => context.push(StudentRouteList.homework_history.route)),
-      _Tile('Results', Icons.bar_chart_rounded, AppColors.purple,
+      _Tile(tr('results'), Icons.bar_chart_rounded, AppColors.purple,
           () => context.push(StudentRouteList.result_history.route)),
-      _Tile('Notices', Icons.notifications_rounded, AppColors.orange,
+      _Tile(tr('notices'), Icons.notifications_rounded, AppColors.orange,
           () => context.push(StudentRouteList.notifications.route)),
-      _Tile('Payment', Icons.credit_card_rounded, AppColors.primary,
+      _Tile(tr('payment'), Icons.credit_card_rounded, AppColors.primary,
           () => context.push(StudentRouteList.payment_history.route)),
-      _Tile('Profile', Icons.person_rounded, AppColors.primary,
+      _Tile(tr('profile'), Icons.person_rounded, AppColors.primary,
           () => context.push('/student-profile')),
     ];
     return GridView.count(
@@ -194,7 +195,7 @@ Widget _sectionHeader(String title, VoidCallback onSeeAll) {
           const Spacer(),
           GestureDetector(
             onTap: onSeeAll,
-            child: const Text('See All',
+            child: Text(tr('see_all'),
                 style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
@@ -211,7 +212,7 @@ Widget _sectionHeader(String title, VoidCallback onSeeAll) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _sectionHeader("Today's Class",
+        _sectionHeader(tr('todays_class'),
             () => context.push(StudentRouteList.class_schedule.route)),
         ...show.map((c) => Container(
               margin: const EdgeInsets.only(bottom: 10),
@@ -287,7 +288,7 @@ Widget _sectionHeader(String title, VoidCallback onSeeAll) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _sectionHeader('Homework',
+        _sectionHeader(tr('homework'),
             () => context.push(StudentRouteList.homework_history.route)),
         ...show.map((h) {
           final submitted =
@@ -486,8 +487,8 @@ class _ProfileCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final meta = <String>[
-      if (cls.isNotEmpty) 'Class: $cls',
-      if (batch.isNotEmpty) 'Batch: $batch',
+      if (cls.isNotEmpty) '${tr('class_label')}: $cls',
+      if (batch.isNotEmpty) '${tr('batch_label')}: $batch',
     ].join('  |  ');
 
     return Container(
@@ -538,7 +539,7 @@ class _ProfileCard extends StatelessWidget {
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Text(
-                      'Institute: $institute',
+                      '${tr('institute_label')}: $institute',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
@@ -690,7 +691,7 @@ class _ErrorView extends StatelessWidget {
                   .read<StudentDashboardBloc>()
                   .add(LoadStudentDashboardData()),
               icon: const Icon(Icons.refresh_rounded),
-              label: const Text('Try Again'),
+              label: Text(tr('try_again')),
             ),
           ],
         ),

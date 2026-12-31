@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../../../core/i18n/app_lang.dart';
 
 import '../../../domain/entities/task_report.dart';
 import '../subject_mark_details_page.dart';
@@ -102,7 +103,7 @@ class TaskReportTable extends StatelessWidget {
                             ),
                           ),
                     icon: const Icon(Icons.visibility_outlined, size: 18),
-                    label: const Text('View Details'),
+                    label: Text(tr('view_details')),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: const Color(0xFF0F766E),
                       side: const BorderSide(color: Color(0xFF9BC9C2)),

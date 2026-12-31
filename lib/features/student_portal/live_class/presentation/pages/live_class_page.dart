@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../../core/i18n/app_lang.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../../core/constants/student_route_list.dart';
@@ -66,16 +67,16 @@ class _LiveClassView extends StatelessWidget {
                     children: [
                       _FeaturedCard(item: featured),
                       if (rest.isNotEmpty) ...[
-                        const SizedBox(height: 18),
+                        SizedBox(height: 18),
                         Row(
                           children: [
-                            const Text('Upcoming Classes',
+                            Text(tr('upcoming_classes'),
                                 style: TextStyle(
                                     fontSize: 15,
                                     fontWeight: FontWeight.w800,
                                     color: AppColors.ink)),
                             const Spacer(),
-                            Text('See All',
+                            Text(tr('see_all'),
                                 style: TextStyle(
                                     fontSize: 12,
                                     fontWeight: FontWeight.w700,
@@ -108,8 +109,8 @@ class _LiveClassView extends StatelessWidget {
         children: [
           Expanded(
             child: Column(
-              children: const [
-                Text('Upcoming',
+              children: [
+                Text(tr('upcoming'),
                     style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w800,
@@ -146,12 +147,12 @@ class _LiveClassView extends StatelessWidget {
   }
 
   Widget _emptyView() => ListView(
-        children: const [
+        children: [
           SizedBox(height: 110),
           Icon(Icons.videocam_off_rounded, size: 56, color: Color(0xFFCBD5E1)),
           SizedBox(height: 12),
           Center(
-            child: Text('No live class available',
+            child: Text(tr('no_live_class'),
                 style: TextStyle(
                     color: Color(0xFF94A3B8), fontWeight: FontWeight.w600)),
           ),
@@ -175,7 +176,7 @@ class _LiveClassView extends StatelessWidget {
                 onPressed: () =>
                     context.read<LiveClassBloc>().add(LoadLiveClasses()),
                 icon: const Icon(Icons.refresh_rounded),
-                label: const Text('Try Again'),
+                label: Text(tr('try_again')),
               ),
             ],
           ),

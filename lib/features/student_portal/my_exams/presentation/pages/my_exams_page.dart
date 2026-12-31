@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../../core/i18n/app_lang.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -20,7 +21,7 @@ class MyExamsPage extends StatelessWidget {
       create: (_) => sl<ExamBloc>()..add(LoadMyExams()),
       child: Scaffold(
         backgroundColor: AppColors.background,
-        appBar: blueAppBar(context, 'Online Exam'),
+        appBar: blueAppBar(context, tr('online_exam')),
         body: const _ExamsView(),
         bottomNavigationBar: const AppBottomNav(currentIndex: -1),
       ),
@@ -40,14 +41,14 @@ class _ExamsView extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.fromLTRB(18, 18, 18, 8),
           child: Row(
-            children: const [
-              Text('Available Exams',
+            children: [
+              Text(tr('available_exams'),
                   style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w800,
                       color: AppColors.ink)),
               Spacer(),
-              Text('See All',
+              Text(tr('see_all'),
                   style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
@@ -134,18 +135,18 @@ class _ExamsView extends StatelessWidget {
                 child: const Icon(Icons.emoji_events_rounded,
                     color: Colors.white, size: 26),
               ),
-              const SizedBox(width: 14),
+              SizedBox(width: 14),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('Live Exam',
+                    Text(tr('live_exam'),
                         style: TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w800,
                             color: Colors.white)),
-                    const SizedBox(height: 2),
-                    Text('Take the exam and see result instantly',
+                    SizedBox(height: 2),
+                    Text(tr('take_exam_instant'),
                         style: TextStyle(
                             fontSize: 11.5,
                             color: Colors.white.withOpacity(0.9))),
@@ -158,12 +159,12 @@ class _ExamsView extends StatelessWidget {
       );
 
   Widget _emptyView() => ListView(
-        children: const [
+        children: [
           SizedBox(height: 90),
           Icon(Icons.quiz_outlined, size: 56, color: Color(0xFFCBD5E1)),
           SizedBox(height: 12),
           Center(
-            child: Text('No exams available',
+            child: Text(tr('no_exams'),
                 style: TextStyle(
                     color: Color(0xFF94A3B8), fontWeight: FontWeight.w600)),
           ),
@@ -182,11 +183,11 @@ class _ExamsView extends StatelessWidget {
               Text(message,
                   textAlign: TextAlign.center,
                   style: const TextStyle(color: AppColors.muted)),
-              const SizedBox(height: 18),
+              SizedBox(height: 18),
               ElevatedButton.icon(
                 onPressed: () => context.read<ExamBloc>().add(LoadMyExams()),
                 icon: const Icon(Icons.refresh_rounded),
-                label: const Text('Try Again'),
+                label: Text(tr('try_again')),
               ),
             ],
           ),
@@ -261,7 +262,7 @@ class _ExamCard extends StatelessWidget {
               decoration: BoxDecoration(
                   gradient: AppColors.buttonGradient,
                   borderRadius: BorderRadius.circular(20)),
-              child: const Text('Start',
+              child: Text(tr('start'),
                   style: TextStyle(
                       fontSize: 12.5,
                       fontWeight: FontWeight.w800,

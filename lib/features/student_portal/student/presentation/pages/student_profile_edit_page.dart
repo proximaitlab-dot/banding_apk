@@ -1,4 +1,5 @@
 import 'dart:io';
+import '../../../../../core/i18n/app_lang.dart';
 
 import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:flutter/material.dart';
@@ -151,7 +152,7 @@ class _StudentProfileEditPageState extends State<StudentProfileEditPage> {
 
         return Scaffold(
           backgroundColor: AppColors.background,
-          appBar: blueAppBar(context, 'Edit Student Profile'),
+          appBar: blueAppBar(context, tr('edit_profile')),
           bottomNavigationBar: const AppBottomNav(currentIndex: 4),
           body: Form(
             key: _formKey,
@@ -446,7 +447,7 @@ class _StudentProfileEditPageState extends State<StudentProfileEditPage> {
         return;
       }
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Failed to process selected image')),
+        SnackBar(content: Text(tr('image_failed'))),
       );
     } finally {
       if (mounted) {

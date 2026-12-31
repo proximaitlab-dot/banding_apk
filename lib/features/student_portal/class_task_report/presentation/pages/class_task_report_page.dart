@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../../core/i18n/app_lang.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../../core/di/injection_container.dart';
@@ -67,7 +68,7 @@ class _ClassTaskReportPageState extends State<ClassTaskReportPage> {
       value: _taskReportBloc,
       child: Scaffold(
         backgroundColor: AppColors.background,
-        appBar: blueAppBar(context, 'Class Task Report'),
+        appBar: blueAppBar(context, tr('class_task_report')),
         bottomNavigationBar: const AppBottomNav(currentIndex: -1),
         body: Column(
           children: [
@@ -289,11 +290,11 @@ class _ClassTaskReportPageState extends State<ClassTaskReportPage> {
               textAlign: TextAlign.center,
               style: TextStyle(color: Colors.grey[700], fontSize: 15),
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: 16),
             ElevatedButton.icon(
               onPressed: _loadTaskReport,
               icon: const Icon(Icons.refresh),
-              label: const Text('Retry'),
+              label: Text(tr('retry')),
             ),
           ],
         ),

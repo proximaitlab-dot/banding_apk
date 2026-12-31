@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../../core/i18n/app_lang.dart';
 
 import '../../../../../core/theme/colors.dart';
 import '../../../../../core/widgets/app_bottom_nav.dart';
@@ -87,8 +88,8 @@ class _MyCoursesPageState extends State<MyCoursesPage> {
           ),
           Expanded(
             child: visible.isEmpty
-                ? const Center(
-                    child: Text('No courses',
+                ? Center(
+                    child: Text(tr('no_courses'),
                         style: TextStyle(color: AppColors.muted)),
                   )
                 : ListView.separated(

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../../core/i18n/app_lang.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../../core/di/injection_container.dart';
 import '../../../../../core/theme/colors.dart';
@@ -21,7 +22,7 @@ class ResultHistoryPage extends StatelessWidget {
         ..add(GetResultHistoryEvent(month: now.month, year: now.year)),
       child: Scaffold(
         backgroundColor: AppColors.background,
-        appBar: blueAppBar(context, 'Exam Result'),
+        appBar: blueAppBar(context, tr('exam_result')),
         bottomNavigationBar: const AppBottomNav(currentIndex: 1),
         body: const _ResultView(),
       ),
@@ -47,8 +48,8 @@ class _ResultView extends StatelessWidget {
         }
         if (state is ResultLoaded) {
           if (state.resultList.isEmpty) {
-            return const Center(
-              child: Text('No result found',
+            return Center(
+              child: Text(tr('no_result'),
                   style: TextStyle(
                       color: Color(0xFF94A3B8), fontWeight: FontWeight.w600)),
             );
@@ -153,8 +154,8 @@ class _ResultCard extends StatelessWidget {
                         ),
                       ),
                       if (result.grade.isNotEmpty) ...[
-                        const SizedBox(width: 8),
-                        Text('Grade: ${result.grade}',
+                        SizedBox(width: 8),
+                        Text('${tr('grade')}: ${result.grade}',
                             style: const TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w600,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../../core/i18n/app_lang.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../../core/di/injection_container.dart';
 import '../../../../../core/theme/colors.dart';
@@ -22,7 +23,7 @@ class AttendanceHistoryPage extends StatelessWidget {
         )),
       child: Scaffold(
         backgroundColor: AppColors.background,
-        appBar: blueAppBar(context, 'Attendance'),
+        appBar: blueAppBar(context, tr('attendance')),
         bottomNavigationBar: const AppBottomNav(currentIndex: 3),
         body: const _AttendanceView(),
       ),
@@ -88,11 +89,11 @@ class _AttendanceView extends StatelessWidget {
                   children: [
                     const Icon(Icons.trending_up_rounded,
                         color: AppColors.green),
-                    const SizedBox(width: 12),
+                    SizedBox(width: 12),
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text('Attendance Rate',
+                        Text(tr('attendance_rate'),
                             style: TextStyle(
                                 fontSize: 12.5, color: AppColors.muted)),
                         const SizedBox(height: 2),
@@ -106,9 +107,9 @@ class _AttendanceView extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(height: 20),
+              SizedBox(height: 20),
               if (list.isNotEmpty) ...[
-                const Text('History',
+                Text(tr('history'),
                     style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w800,
@@ -119,10 +120,10 @@ class _AttendanceView extends StatelessWidget {
                       child: _row(a),
                     )),
               ] else
-                const Padding(
+                Padding(
                   padding: EdgeInsets.only(top: 20),
                   child: Center(
-                    child: Text('No attendance record this month',
+                    child: Text(tr('no_attendance'),
                         style: TextStyle(color: Color(0xFF94A3B8))),
                   ),
                 ),
@@ -161,7 +162,7 @@ class _AttendanceView extends StatelessWidget {
                         fontSize: 30,
                         fontWeight: FontWeight.w800,
                         color: AppColors.ink)),
-                const Text('Present',
+                Text(tr('present'),
                     style: TextStyle(fontSize: 12.5, color: AppColors.muted)),
               ],
             ),

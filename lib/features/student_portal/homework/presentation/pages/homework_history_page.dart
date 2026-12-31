@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../../core/i18n/app_lang.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../../core/di/injection_container.dart';
 import '../../../../../core/theme/colors.dart';
@@ -22,7 +23,7 @@ class HomeworkHistoryPage extends StatelessWidget {
         ..add(GetHomeworkHistoryEvent(fromDate: fromDate, toDate: toDate)),
       child: Scaffold(
         backgroundColor: AppColors.background,
-        appBar: blueAppBar(context, 'Homework'),
+        appBar: blueAppBar(context, tr('homework')),
         bottomNavigationBar: const AppBottomNav(currentIndex: -1),
         body: const _HomeworkView(),
       ),
@@ -111,8 +112,8 @@ class _HwCard extends StatelessWidget {
                       style:
                           const TextStyle(fontSize: 12, color: AppColors.muted)),
                 ],
-                const SizedBox(height: 4),
-                Text('Due: ${hw.homeworkDate}',
+                SizedBox(height: 4),
+                Text('${tr('due')}: ${hw.homeworkDate}',
                     style: const TextStyle(
                         fontSize: 11, color: Color(0xFF94A3B8))),
                 const SizedBox(height: 10),
@@ -126,11 +127,11 @@ class _HwCard extends StatelessWidget {
                           borderRadius: BorderRadius.circular(10)),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
-                        children: const [
+                        children: [
                           Icon(Icons.download_rounded,
                               size: 15, color: Colors.white),
                           SizedBox(width: 6),
-                          Text('Download',
+                          Text(tr('download'),
                               style: TextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w700,

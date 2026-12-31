@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../../core/i18n/app_lang.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../../core/webview/in_app_viewer_page.dart';
 
@@ -105,7 +106,7 @@ class _ClassContentView extends StatelessWidget {
             onPressed: () =>
                 context.read<ClassContentBloc>().add(LoadClassContents()),
             icon: const Icon(Icons.refresh_rounded),
-            label: const Text('Try Again'),
+            label: Text(tr('try_again')),
           ),
         ],
       ),
@@ -148,8 +149,8 @@ class _ContentCard extends StatelessWidget {
   void _open(BuildContext context) {
     if (item.openUrl.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('No file to open.'),
+        SnackBar(
+          content: Text(tr('no_file_open')),
           behavior: SnackBarBehavior.floating,
         ),
       );

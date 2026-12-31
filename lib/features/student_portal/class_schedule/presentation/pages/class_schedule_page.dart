@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../../core/i18n/app_lang.dart';
 import '../../../../../core/widgets/app_back_button.dart';
 import '../../../../../core/widgets/app_bottom_nav.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -59,7 +60,7 @@ class ClassSchedulePage extends StatelessWidget {
               }
               return _ClassScheduleView(schedules: state.schedules);
             }
-            return const Center(child: Text('No schedules found'));
+            return Center(child: Text(tr('no_schedules')));
           },
         ),
       ),

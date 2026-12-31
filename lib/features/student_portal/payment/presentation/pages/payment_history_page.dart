@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../../core/i18n/app_lang.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../../core/di/injection_container.dart';
 import '../../../../../core/theme/colors.dart';
@@ -18,7 +19,7 @@ class PaymentHistoryPage extends StatelessWidget {
       create: (_) => sl<PaymentBloc>()..add(GetPaymentHistoryEvent()),
       child: Scaffold(
         backgroundColor: AppColors.background,
-        appBar: blueAppBar(context, 'Payment'),
+        appBar: blueAppBar(context, tr('payment')),
         bottomNavigationBar: const AppBottomNav(currentIndex: 2),
         body: const _PaymentView(),
       ),
@@ -37,14 +38,14 @@ class _PaymentView extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.fromLTRB(18, 18, 18, 8),
           child: Row(
-            children: const [
-              Text('Transaction History',
+            children: [
+              Text(tr('transaction_history'),
                   style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w800,
                       color: AppColors.ink)),
               Spacer(),
-              Text('See All',
+              Text(tr('see_all'),
                   style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
@@ -66,8 +67,8 @@ class _PaymentView extends StatelessWidget {
               }
               if (state is PaymentLoaded) {
                 if (state.paymentList.isEmpty) {
-                  return const Center(
-                    child: Text('No transactions yet',
+                  return Center(
+                    child: Text(tr('no_transactions'),
                         style: TextStyle(color: Color(0xFF94A3B8))),
                   );
                 }
@@ -114,13 +115,13 @@ class _PaymentView extends StatelessWidget {
                     color: AppColors.line,
                     borderRadius: BorderRadius.circular(2)),
               ),
-              const Text('Add Money',
+              Text(tr('add_money'),
                   style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w800,
                       color: AppColors.ink)),
-              const SizedBox(height: 2),
-              const Text('পেমেন্ট মেথড বেছে নিন',
+              SizedBox(height: 2),
+              Text(tr('select_payment_method'),
                   style: TextStyle(fontSize: 12.5, color: AppColors.muted)),
               const SizedBox(height: 14),
               ...methods.map((m) => Padding(
@@ -190,11 +191,11 @@ class _PaymentView extends StatelessWidget {
                 child: const Icon(Icons.account_balance_wallet_rounded,
                     color: Colors.white, size: 24),
               ),
-              const SizedBox(width: 14),
+              SizedBox(width: 14),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Your Balance',
+                  Text(tr('your_balance'),
                       style: TextStyle(
                           fontSize: 12,
                           color: Colors.white.withOpacity(0.9))),
@@ -215,7 +216,7 @@ class _PaymentView extends StatelessWidget {
                   decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(20)),
-                  child: const Text('Add Money',
+                  child: Text(tr('add_money'),
                       style: TextStyle(
                           fontSize: 12.5,
                           fontWeight: FontWeight.w800,

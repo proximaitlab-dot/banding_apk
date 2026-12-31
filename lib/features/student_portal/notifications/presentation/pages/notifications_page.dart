@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../../core/i18n/app_lang.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../../core/di/injection_container.dart';
@@ -20,7 +21,7 @@ class NotificationsPage extends StatelessWidget {
       create: (_) => sl<NotificationBloc>()..add(LoadNotifications()),
       child: Scaffold(
         backgroundColor: AppColors.background,
-        appBar: blueAppBar(context, 'Notices'),
+        appBar: blueAppBar(context, tr('notices')),
         bottomNavigationBar: const AppBottomNav(currentIndex: -1),
         body: const _NoticesView(),
       ),
@@ -108,7 +109,7 @@ class _NoticesView extends StatelessWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Close'),
+            child: Text(tr('close')),
           ),
         ],
       ),
@@ -147,13 +148,13 @@ class _NoticesView extends StatelessWidget {
   }
 
   Widget _empty() => ListView(
-        children: const [
+        children: [
           SizedBox(height: 120),
           Icon(Icons.notifications_off_outlined,
               size: 56, color: Color(0xFFCBD5E1)),
           SizedBox(height: 12),
           Center(
-            child: Text('No notices yet',
+            child: Text(tr('no_notices'),
                 style: TextStyle(
                     color: Color(0xFF94A3B8), fontWeight: FontWeight.w600)),
           ),
@@ -177,7 +178,7 @@ class _NoticesView extends StatelessWidget {
                 onPressed: () =>
                     context.read<NotificationBloc>().add(LoadNotifications()),
                 icon: const Icon(Icons.refresh_rounded),
-                label: const Text('Try Again'),
+                label: Text(tr('try_again')),
               ),
             ],
           ),

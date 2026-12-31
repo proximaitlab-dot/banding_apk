@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../../core/i18n/app_lang.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../../core/webview/in_app_viewer_page.dart';
 
@@ -109,7 +110,7 @@ class _RecordClassView extends StatelessWidget {
             onPressed: () =>
                 context.read<RecordClassBloc>().add(LoadRecordClasses()),
             icon: const Icon(Icons.refresh_rounded),
-            label: const Text('Try Again'),
+            label: Text(tr('try_again')),
           ),
         ],
       ),
@@ -124,8 +125,8 @@ class _RecordCard extends StatelessWidget {
   void _watch(BuildContext context) {
     if (item.link.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('No video link.'),
+        SnackBar(
+          content: Text(tr('no_video_link')),
           behavior: SnackBarBehavior.floating,
         ),
       );

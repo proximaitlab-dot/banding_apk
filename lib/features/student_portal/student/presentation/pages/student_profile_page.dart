@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../../core/i18n/app_lang.dart';
 import '../../../../../core/widgets/app_bottom_nav.dart';
 import '../../../../../core/widgets/blue_app_bar.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -30,7 +31,7 @@ class StudentProfileView extends StatelessWidget {
     final currentState = context.read<StudentProfileBloc>().state;
     if (currentState is! StudentProfileLoaded) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Profile is not loaded yet')),
+        SnackBar(content: Text(tr('profile_loaded_fail'))),
       );
       return;
     }
@@ -46,7 +47,7 @@ class StudentProfileView extends StatelessWidget {
 
     if (updated == true && context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Profile updated successfully')),
+        SnackBar(content: Text(tr('profile_updated'))),
       );
     }
   }
@@ -84,7 +85,7 @@ class StudentProfileView extends StatelessWidget {
                     onPressed: () => context.read<StudentProfileBloc>().add(
                       GetStudentProfileEvent(),
                     ),
-                    child: const Text('Retry'),
+                    child: Text(tr('retry')),
                   ),
                 ],
               ),
