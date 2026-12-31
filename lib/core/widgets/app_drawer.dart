@@ -87,25 +87,35 @@ class AppDrawer extends StatelessWidget {
         24,
       ),
       decoration: const BoxDecoration(gradient: AppColors.heroGradient),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          const ServerLogo(size: 60),
-          const SizedBox(height: 14),
-          const Text(
-            'Coaching Sheba',
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: 18,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            tr('student_portal'),
-            style: TextStyle(
-              color: Colors.white.withOpacity(0.85),
-              fontSize: 12.5,
+          const ServerLogo(size: 56),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Coaching Sheba',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  tr('student_portal'),
+                  style: TextStyle(
+                    color: Colors.white.withOpacity(0.85),
+                    fontSize: 12.5,
+                  ),
+                ),
+              ],
             ),
           ),
         ],
