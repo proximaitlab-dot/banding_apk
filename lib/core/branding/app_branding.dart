@@ -13,4 +13,7 @@ class AppBranding {
 
   /// ডেভেলপার ক্রেডিট (সব ব্র্যান্ডে এক)
   static const String poweredBy = 'Proxima IT Lab';
+
+  /// প্রযুক্তি সহযোগিতা — প্ল্যাটফর্ম প্রোভাইডার (সব ব্র্যান্ডে এক, rebrand বদলায় না)
+  static const String techProvider = 'Coaching Sheba';
 }

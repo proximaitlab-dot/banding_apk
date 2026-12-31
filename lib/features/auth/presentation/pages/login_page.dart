@@ -329,12 +329,12 @@ class ProfessionalFooter extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             const Text(
-              "প্রযুক্তি সহায়তায়",
+              "প্রযুক্তি সহযোগিতায়",
               style: TextStyle(fontSize: 12.5, color: AppColors.muted),
             ),
             const SizedBox(width: 6),
             Text(
-              AppBranding.name,
+              AppBranding.techProvider,
               style: TextStyle(
                 fontSize: 13.5,
                 fontWeight: FontWeight.w800,
