@@ -5,6 +5,7 @@ import '../../../../../core/di/injection_container.dart';
 import '../../../../../core/theme/colors.dart';
 import '../../../../../core/widgets/app_bottom_nav.dart';
 import '../../../../../core/widgets/blue_app_bar.dart';
+import '../../data/notification_read_store.dart';
 import '../../domain/entities/notification_item.dart';
 import '../bloc/notification_bloc.dart';
 import '../bloc/notification_event.dart';
@@ -36,7 +37,14 @@ class _NoticesView extends StatelessWidget {
       children: [
         _filters(),
         Expanded(
-          child: BlocBuilder<NotificationBloc, NotificationState>(
+          child: BlocConsumer<NotificationBloc, NotificationState>(
+            // নোটিশ লিস্ট খুললেই "দেখা হয়েছে" ধরে লোকালি read মার্ক করি → badge count কমবে
+            listener: (context, state) {
+              if (state is NotificationLoaded && state.items.isNotEmpty) {
+                NotificationReadStore.markRead(
+                    state.items.map((e) => e.id));
+              }
+            },
             builder: (context, state) {
               if (state is NotificationLoading || state is NotificationInitial) {
                 return const Center(child: CircularProgressIndicator());
@@ -55,7 +63,10 @@ class _NoticesView extends StatelessWidget {
                     padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
                     itemCount: state.items.length,
                     separatorBuilder: (_, __) => const SizedBox(height: 10),
-                    itemBuilder: (_, i) => _NoticeRow(item: state.items[i]),
+                    itemBuilder: (_, i) => _NoticeRow(
+                      item: state.items[i],
+                      onTap: () => _showDetail(context, state.items[i]),
+                    ),
                   ),
                 );
               }
@@ -64,6 +75,43 @@ class _NoticesView extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+
+  void _showDetail(BuildContext context, NotificationItem item) {
+    NotificationReadStore.markRead([item.id]);
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16)),
+        title: Text(item.title,
+            style: const TextStyle(
+                fontSize: 16, fontWeight: FontWeight.w800, color: AppColors.ink)),
+        content: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (item.message.isNotEmpty)
+                Text(item.message,
+                    style: const TextStyle(fontSize: 13.5, color: AppColors.ink)),
+              if (item.createdAt.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                Text(item.createdAt,
+                    style: const TextStyle(
+                        fontSize: 11.5, color: AppColors.muted)),
+              ],
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Close'),
+          ),
+        ],
+      ),
     );
   }
 
@@ -139,11 +187,14 @@ class _NoticesView extends StatelessWidget {
 
 class _NoticeRow extends StatelessWidget {
   final NotificationItem item;
-  const _NoticeRow({required this.item});
+  final VoidCallback? onTap;
+  const _NoticeRow({required this.item, this.onTap});
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: Colors.white,
@@ -187,6 +238,7 @@ class _NoticeRow extends StatelessWidget {
           ),
           const Icon(Icons.chevron_right_rounded, color: AppColors.muted),
         ],
+      ),
       ),
     );
   }

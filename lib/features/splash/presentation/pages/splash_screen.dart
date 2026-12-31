@@ -90,60 +90,76 @@ class _SplashScreenState extends State<SplashScreen> {
               ),
 
               SafeArea(
-                child: Column(
-                  children: [
-                    const Spacer(flex: 4),
-                    // ─── CoachingSheba logo (সরাসরি, কোনো সাদা টাইল/বর্ডার ছাড়া) ───
-                    Image.asset(
-                      'assets/images/logo.png',
-                      width: 128,
-                      height: 128,
-                      fit: BoxFit.contain,
-                      errorBuilder: (_, __, ___) => const Icon(
-                        Icons.school_rounded,
-                        color: Colors.white,
-                        size: 90,
+                child: Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.max,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      const Spacer(flex: 4),
+                      // ─── CoachingSheba logo (সরাসরি, কোনো সাদা টাইল/বর্ডার ছাড়া) ───
+                      Image.asset(
+                        'assets/images/logo.png',
+                        width: 120,
+                        height: 120,
+                        fit: BoxFit.contain,
+                        errorBuilder: (_, __, ___) => const Icon(
+                          Icons.school_rounded,
+                          color: Colors.white,
+                          size: 90,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 20),
-                    // ─── CoachingSheba — smart, সাদা ───
-                    const Text(
-                      'CoachingSheba',
-                      style: TextStyle(
-                        fontSize: 32,
-                        fontWeight: FontWeight.w800,
-                        color: Colors.white,
-                        letterSpacing: 0.5,
+                      const SizedBox(height: 18),
+                      // ─── CoachingSheba — smart, সাদা (overflow এড়াতে FittedBox) ───
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 24),
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: const Text(
+                            'CoachingSheba',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 32,
+                              fontWeight: FontWeight.w800,
+                              color: Colors.white,
+                              letterSpacing: 0.5,
+                            ),
+                          ),
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 8),
-                    Container(
-                      width: 48,
-                      height: 3,
-                      decoration: BoxDecoration(
-                        color: AppColors.orange,
-                        borderRadius: BorderRadius.circular(2),
+                      const SizedBox(height: 8),
+                      Container(
+                        width: 48,
+                        height: 3,
+                        decoration: BoxDecoration(
+                          color: AppColors.orange,
+                          borderRadius: BorderRadius.circular(2),
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 10),
-                    Text(
-                      'স্মার্ট কোচিং এর স্মার্ট সমাধান',
-                      style: TextStyle(
-                        fontSize: 15,
-                        color: Colors.white.withOpacity(0.92),
+                      const SizedBox(height: 10),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 24),
+                        child: Text(
+                          'স্মার্ট কোচিং এর স্মার্ট সমাধান',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 15,
+                            color: Colors.white.withOpacity(0.92),
+                          ),
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 26),
-                    const SizedBox(
-                      width: 26,
-                      height: 26,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2.5,
-                        valueColor: AlwaysStoppedAnimation(Colors.white),
+                      const SizedBox(height: 26),
+                      const SizedBox(
+                        width: 26,
+                        height: 26,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2.5,
+                          valueColor: AlwaysStoppedAnimation(Colors.white),
+                        ),
                       ),
-                    ),
-                    const Spacer(flex: 6),
-                  ],
+                      const Spacer(flex: 6),
+                    ],
+                  ),
                 ),
               ),
             ],

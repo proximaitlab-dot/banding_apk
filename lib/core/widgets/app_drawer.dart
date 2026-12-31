@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../constants/student_route_list.dart';
 import '../di/injection_container.dart';
+import '../i18n/app_lang.dart';
 import '../theme/colors.dart';
 import 'server_logo.dart';
 import '../../features/auth/domain/repositories/auth_repository.dart';
@@ -31,32 +32,32 @@ class AppDrawer extends StatelessWidget {
               child: ListView(
                 padding: const EdgeInsets.symmetric(vertical: 8),
                 children: [
-                  _item(context, Icons.dashboard_rounded, 'ড্যাশবোর্ড',
+                  _item(context, Icons.dashboard_rounded, tr('dashboard'),
                       AppColors.primary, () => context.go(StudentRouteList.dashboard.route)),
-                  _item(context, Icons.person_rounded, 'প্রোফাইল',
+                  _item(context, Icons.person_rounded, tr('profile'),
                       AppColors.teal, () => context.go('/student-profile')),
-                  _item(context, Icons.videocam_rounded, 'লাইভ ক্লাস',
+                  _item(context, Icons.videocam_rounded, tr('live_class'),
                       AppColors.danger, () => context.go(StudentRouteList.live_class.route)),
-                  _item(context, Icons.play_circle_fill_rounded, 'রেকর্ডেড ক্লাস',
+                  _item(context, Icons.play_circle_fill_rounded, tr('recorded_class'),
                       AppColors.purple, () => context.go(StudentRouteList.record_class.route)),
-                  _item(context, Icons.folder_rounded, 'ক্লাস কনটেন্ট',
+                  _item(context, Icons.folder_rounded, tr('class_content'),
                       AppColors.primary, () => context.go(StudentRouteList.class_content.route)),
-                  _item(context, Icons.calendar_month_rounded, 'রুটিন',
+                  _item(context, Icons.calendar_month_rounded, tr('routine'),
                       AppColors.purple, () => context.go(StudentRouteList.class_schedule.route)),
-                  _item(context, Icons.access_time_filled_rounded, 'অ্যাটেন্ডেন্স',
+                  _item(context, Icons.access_time_filled_rounded, tr('attendance'),
                       AppColors.green, () => context.go(StudentRouteList.attendance_history.route)),
-                  _item(context, Icons.assignment_turned_in_rounded, 'রেজাল্ট',
+                  _item(context, Icons.assignment_turned_in_rounded, tr('result'),
                       AppColors.purple, () => context.go(StudentRouteList.result_history.route)),
-                  _item(context, Icons.menu_book_rounded, 'হোমওয়ার্ক',
+                  _item(context, Icons.menu_book_rounded, tr('homework'),
                       AppColors.pink, () => context.go(StudentRouteList.homework_history.route)),
-                  _item(context, Icons.fact_check_rounded, 'টাস্ক রিপোর্ট',
+                  _item(context, Icons.fact_check_rounded, tr('task_report'),
                       AppColors.primaryDeep, () => context.go(StudentRouteList.class_task_report.route)),
-                  _item(context, Icons.monetization_on_rounded, 'পেমেন্ট',
+                  _item(context, Icons.monetization_on_rounded, tr('payment'),
                       AppColors.orange, () => context.go(StudentRouteList.payment_history.route)),
-                  _item(context, Icons.settings_rounded, 'সেটিংস',
+                  _item(context, Icons.settings_rounded, tr('settings'),
                       AppColors.muted, () => context.go(StudentRouteList.settings.route)),
                   const Divider(height: 20, indent: 16, endIndent: 16),
-                  _item(context, Icons.logout_rounded, 'লগ আউট',
+                  _item(context, Icons.logout_rounded, tr('logout'),
                       AppColors.danger, () => _logout(context), danger: true),
                 ],
               ),
@@ -89,16 +90,7 @@ class AppDrawer extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            width: 62,
-            height: 62,
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(18),
-            ),
-            padding: const EdgeInsets.all(8),
-            child: const ServerLogo(size: 46),
-          ),
+          const ServerLogo(size: 60),
           const SizedBox(height: 14),
           const Text(
             'Coaching Sheba',
@@ -110,7 +102,7 @@ class AppDrawer extends StatelessWidget {
           ),
           const SizedBox(height: 2),
           Text(
-            'Student Portal',
+            tr('student_portal'),
             style: TextStyle(
               color: Colors.white.withOpacity(0.85),
               fontSize: 12.5,

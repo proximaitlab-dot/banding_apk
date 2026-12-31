@@ -5,6 +5,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../../../../core/theme/colors.dart';
+import '../../../../../core/widgets/app_bottom_nav.dart';
+import '../../../../../core/widgets/blue_app_bar.dart';
 import '../../domain/entities/student_profile.dart';
 import '../bloc/student_profile/student_profile_bloc.dart';
 import '../bloc/student_profile/student_profile_event.dart';
@@ -147,7 +150,9 @@ class _StudentProfileEditPageState extends State<StudentProfileEditPage> {
         final saving = _submitted && state is StudentProfileLoading;
 
         return Scaffold(
-          appBar: AppBar(title: const Text('Edit Student Profile')),
+          backgroundColor: AppColors.background,
+          appBar: blueAppBar(context, 'Edit Student Profile'),
+          bottomNavigationBar: const AppBottomNav(currentIndex: 4),
           body: Form(
             key: _formKey,
             child: ListView(

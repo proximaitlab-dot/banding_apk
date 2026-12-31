@@ -1,12 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../../../core/i18n/app_lang.dart';
 import '../../../../../core/theme/colors.dart';
 import '../../../../../core/widgets/app_bottom_nav.dart';
 import '../../../../../core/widgets/blue_app_bar.dart';
-
-const String kLangPrefKey = 'app_lang';
 
 class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
@@ -16,28 +14,11 @@ class SettingsPage extends StatefulWidget {
 }
 
 class _SettingsPageState extends State<SettingsPage> {
-  String _lang = 'bn';
-
-  @override
-  void initState() {
-    super.initState();
-    _loadLang();
-  }
-
-  Future<void> _loadLang() async {
-    try {
-      final p = await SharedPreferences.getInstance();
-      final v = p.getString(kLangPrefKey) ?? 'bn';
-      if (mounted) setState(() => _lang = v);
-    } catch (_) {}
-  }
+  String get _lang => appLang.value;
 
   Future<void> _setLang(String code) async {
-    try {
-      final p = await SharedPreferences.getInstance();
-      await p.setString(kLangPrefKey, code);
-    } catch (_) {}
-    if (mounted) setState(() => _lang = code);
+    await setAppLang(code);
+    if (mounted) setState(() {});
   }
 
   String get _langLabel => _lang == 'en' ? 'English' : 'বাংলা';

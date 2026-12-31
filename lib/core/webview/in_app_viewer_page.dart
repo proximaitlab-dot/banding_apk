@@ -61,17 +61,30 @@ class _InAppViewerPageState extends State<InAppViewerPage> {
 
   String _resolve(String raw) {
     final u = raw.trim();
-    final id = _youTubeId(u);
-    if (id != null) {
-      return 'https://www.youtube.com/embed/$id'
-          '?modestbranding=1&rel=0&playsinline=1&controls=1&fs=0&iv_load_policy=3';
-    }
     // PDF/অফিস ফাইল — Google viewer দিয়ে WebView-এ রেন্ডার (ডাউনলোড/লিংক নয়)
     if (RegExp(r'\.(pdf|docx?|pptx?|xlsx?)(\?|#|$)', caseSensitive: false)
         .hasMatch(u)) {
       return 'https://docs.google.com/gview?embedded=true&url=${Uri.encodeComponent(u)}';
     }
     return u;
+  }
+
+  /// YouTube: embed URL সরাসরি load করলে Error 153 আসে (valid origin নেই)।
+  /// তাই iframe-সহ একটা HTML পেজ বানিয়ে baseUrl=youtube.com দিয়ে load করি —
+  /// এতে origin ঠিক থাকে, ভিডিও চলে, আর ভিডিও ফুল-স্ক্রিন ভরে।
+  String _youTubeHtml(String id) {
+    return '''<!DOCTYPE html><html><head>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<style>
+  html,body{margin:0;padding:0;background:#000;height:100%;overflow:hidden;}
+  .wrap{position:fixed;top:0;left:0;right:0;bottom:0;}
+  iframe{position:absolute;top:0;left:0;width:100%;height:100%;border:0;}
+  *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;}
+</style></head><body>
+<div class="wrap">
+<iframe src="https://www.youtube.com/embed/$id?autoplay=1&playsinline=1&rel=0&modestbranding=1&fs=0&iv_load_policy=3&controls=1&disablekb=1"
+ allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+</div></body></html>''';
   }
 
   String? _youTubeId(String url) {
@@ -114,7 +127,7 @@ class _InAppViewerPageState extends State<InAppViewerPage> {
           },
           onNavigationRequest: (req) {
             final u = req.url.toLowerCase();
-            // পুরো YouTube সাইটে/চ্যানেলে যাওয়া বন্ধ (embed ছাড়া)
+            // iframe embed নিজে লোড হতে দিতে হবে; শুধু বাইরে যাওয়া বন্ধ
             if (u.contains('youtube.com/watch') ||
                 u.contains('m.youtube.com') ||
                 u.contains('youtube.com/channel') ||
@@ -125,8 +138,18 @@ class _InAppViewerPageState extends State<InAppViewerPage> {
             return NavigationDecision.navigate;
           },
         ),
-      )
-      ..loadRequest(Uri.parse(_resolve(widget.url)));
+      );
+
+    // YouTube হলে iframe HTML (origin ঠিক রাখতে), নইলে সরাসরি URL
+    final ytId = _youTubeId(widget.url);
+    if (ytId != null) {
+      controller.loadHtmlString(
+        _youTubeHtml(ytId),
+        baseUrl: 'https://www.youtube.com',
+      );
+    } else {
+      controller.loadRequest(Uri.parse(_resolve(widget.url)));
+    }
 
     // Android: Zoom/ভিডিওর জন্য autoplay + ক্যামেরা/মাইক অনুমতি
     if (controller.platform is AndroidWebViewController) {

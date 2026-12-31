@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'app_router.dart';
 import 'core/di/injection_container.dart' as di;
+import 'core/i18n/app_lang.dart';
 import 'core/theme/theme_config.dart';
 import 'core/theme/theme_cubit.dart';
 
@@ -27,6 +28,7 @@ Future<void> main() async {
   );
 
   await di.init();
+  await loadAppLang();
   runApp(const MyApp());
 
   // Remove splash screen after 2 seconds
@@ -47,13 +49,19 @@ class MyApp extends StatelessWidget {
       ],
       child: BlocBuilder<ThemeCubit, ThemeMode>(
         builder: (context, themeMode) {
-          return MaterialApp.router(
-            debugShowCheckedModeBanner: false,
-            title: 'CoachingSheba',
-            theme: ThemeConfig.lightTheme,
-            darkTheme: ThemeConfig.darkTheme,
-            themeMode: themeMode,
-            routerConfig: AppRouter.router,
+          // ভাষা বদলালে পুরো অ্যাপ rebuild হবে
+          return ValueListenableBuilder<String>(
+            valueListenable: appLang,
+            builder: (context, _, __) {
+              return MaterialApp.router(
+                debugShowCheckedModeBanner: false,
+                title: 'CoachingSheba',
+                theme: ThemeConfig.lightTheme,
+                darkTheme: ThemeConfig.darkTheme,
+                themeMode: themeMode,
+                routerConfig: AppRouter.router,
+              );
+            },
           );
         },
       ),
