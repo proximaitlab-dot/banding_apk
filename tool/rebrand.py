@@ -127,17 +127,26 @@ for dpi, sz in {"mdpi":48,"hdpi":72,"xhdpi":96,"xxhdpi":144,"xxxhdpi":192}.items
     img.save(f"android/app/src/main/res/mipmap-{dpi}/ic_launcher.png")
     img.save(f"android/app/src/main/res/mipmap-{dpi}/launcher_icon.png")
 
-# native splash drawables (logo on transparent → shows on splash bg)
+# splash আইকন: লোগোকে বৃত্তে মাস্ক করে মাঝখানে ছোট করে বসাই (সাদা বর্গ-কোণা থাকে না)
+def circle_icon(canvas, logo_frac):
+    c = Image.new("RGBA", (canvas, canvas), (0,0,0,0))
+    k = int(canvas * logo_frac)
+    lg = logo_c.resize((k, k), Image.LANCZOS)
+    # বৃত্তাকার মাস্ক লোগোতে
+    m = Image.new("L", (k, k), 0)
+    ImageDraw.Draw(m).ellipse([0, 0, k-1, k-1], fill=255)
+    la = lg.split()[3]
+    m = Image.composite(la, Image.new("L", (k, k), 0), m)
+    lg.putalpha(m)
+    c.paste(lg, ((canvas-k)//2, (canvas-k)//2), lg)
+    return c
+
+# pre-12 native splash (drawable/splash) — ছোট, কেন্দ্রে, বৃত্তাকার
 for dpi, sz in {"mdpi":366,"hdpi":549,"xhdpi":732,"xxhdpi":1098,"xxxhdpi":1464}.items():
-    c = Image.new("RGBA", (sz,sz), (0,0,0,0))
-    lg = logo_c.resize((sz,sz), Image.LANCZOS)
-    c.paste(lg, (0,0), lg)
-    c.save(f"android/app/src/main/res/drawable-{dpi}/splash.png")
-# android 12 splash icon
+    circle_icon(sz, 0.34).save(f"android/app/src/main/res/drawable-{dpi}/splash.png")
+# android 12 splash icon — ছোট, বৃত্তাকার
 for dpi, sz in {"mdpi":256,"hdpi":384,"xhdpi":512,"xxhdpi":768,"xxxhdpi":1024}.items():
-    c = Image.new("RGBA", (sz,sz), (0,0,0,0))
-    k = int(sz*0.72); lg = logo_c.resize((k,k), Image.LANCZOS)
-    c.paste(lg, ((sz-k)//2,(sz-k)//2), lg)
+    c = circle_icon(sz, 0.60)
     for base in [f"android/app/src/main/res/drawable-{dpi}/android12splash.png",
                  f"android/app/src/main/res/drawable-night-{dpi}/android12splash.png"]:
         if Path(base).parent.exists(): c.save(base)
