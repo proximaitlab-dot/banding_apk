@@ -382,9 +382,7 @@ class _TopBar extends StatelessWidget {
                 () => Scaffold.of(ctx).openDrawer(),
               ),
             ),
-            const SizedBox(width: 10),
-            const ServerLogo(size: 38),
-            const SizedBox(width: 9),
+            const SizedBox(width: 6),
             Flexible(
               child: Text(
                 AppBranding.name,
