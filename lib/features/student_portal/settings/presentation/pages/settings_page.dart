@@ -187,15 +187,92 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   void _about(BuildContext context) {
-    showAboutDialog(
+    showDialog(
       context: context,
-      applicationName: AppBranding.name,
-      applicationVersion: 'Student Portal',
-      applicationLegalese: 'A Product of Proxima IT Lab',
-      children: const [
-        SizedBox(height: 10),
-        Text('স্মার্ট কোচিং এর স্মার্ট সমাধান।'),
-      ],
+      builder: (ctx) => Dialog(
+        insetPadding: const EdgeInsets.symmetric(horizontal: 32),
+        shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(24)),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(24, 28, 24, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(18),
+                child: Image.asset(
+                  'assets/images/logo.png',
+                  width: 74,
+                  height: 74,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, __, ___) => Container(
+                    width: 74,
+                    height: 74,
+                    decoration: BoxDecoration(
+                      color: AppColors.primary.withOpacity(0.12),
+                      borderRadius: BorderRadius.circular(18),
+                    ),
+                    child: const Icon(Icons.school_rounded,
+                        color: AppColors.primary, size: 36),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                AppBranding.name,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.ink,
+                ),
+              ),
+              const SizedBox(height: 3),
+              const Text(
+                'Student Portal',
+                style: TextStyle(fontSize: 13, color: AppColors.muted),
+              ),
+              const SizedBox(height: 16),
+              Divider(color: AppColors.line, height: 1),
+              const SizedBox(height: 16),
+              Text(
+                AppBranding.tagline,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                    fontSize: 13.5, color: AppColors.ink, height: 1.4),
+              ),
+              const SizedBox(height: 14),
+              Text(
+                'A Product of ${AppBranding.poweredBy}',
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.primary,
+                ),
+              ),
+              const SizedBox(height: 22),
+              SizedBox(
+                width: double.infinity,
+                height: 46,
+                child: ElevatedButton(
+                  onPressed: () => Navigator.pop(ctx),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.primary,
+                    foregroundColor: Colors.white,
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14)),
+                    textStyle: const TextStyle(
+                        fontWeight: FontWeight.w700, fontSize: 15),
+                  ),
+                  child: Text(tr('close')),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 
