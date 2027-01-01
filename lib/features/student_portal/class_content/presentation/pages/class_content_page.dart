@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../../../core/i18n/app_lang.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../../../../core/webview/in_app_viewer_page.dart';
 
 import '../../../../../core/di/injection_container.dart';
@@ -130,6 +131,19 @@ class _ContentCard extends StatelessWidget {
     }
   }
 
+  // HTML ট্যাগ/এন্টিটি সরিয়ে প্লেইন টেক্সট (সার্ভারের <p>…</p> যেন না দেখায়)
+  String get _plainDescription {
+    var t = item.description.replaceAll(RegExp(r'<[^>]*>'), ' ');
+    t = t
+        .replaceAll('&nbsp;', ' ')
+        .replaceAll('&amp;', '&')
+        .replaceAll('&lt;', '<')
+        .replaceAll('&gt;', '>')
+        .replaceAll('&quot;', '"')
+        .replaceAll('&#39;', "'");
+    return t.replaceAll(RegExp(r'\s+'), ' ').trim();
+  }
+
   Color get _color {
     switch (item.fileType) {
       case 'pdf':
@@ -154,6 +168,33 @@ class _ContentCard extends StatelessWidget {
       return;
     }
     openInApp(context, item.openUrl, title: 'Class Content');
+  }
+
+  // ফাইল ডাউনলোড — ব্রাউজার/ডাউনলোড ম্যানেজারে খুলে সেভ হবে
+  Future<void> _download(BuildContext context) async {
+    if (item.openUrl.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(tr('no_file_open')),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      return;
+    }
+    final uri = Uri.tryParse(item.openUrl.trim());
+    if (uri == null) return;
+    try {
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } catch (_) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Download failed'),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+    }
   }
 
   @override
@@ -214,10 +255,10 @@ class _ContentCard extends StatelessWidget {
                       ),
                     ),
                   ],
-                  if (item.description.isNotEmpty) ...[
+                  if (_plainDescription.isNotEmpty) ...[
                     const SizedBox(height: 6),
                     Text(
-                      item.description,
+                      _plainDescription,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
@@ -250,10 +291,15 @@ class _ContentCard extends StatelessWidget {
               ),
             ),
             if (item.hasFile)
-              const Icon(
-                Icons.download_rounded,
-                color: AppColors.primary,
-                size: 22,
+              IconButton(
+                onPressed: () => _download(context),
+                visualDensity: VisualDensity.compact,
+                tooltip: tr('download'),
+                icon: const Icon(
+                  Icons.download_rounded,
+                  color: AppColors.primary,
+                  size: 24,
+                ),
               ),
           ],
         ),
