@@ -9,6 +9,7 @@ class Homework extends Equatable {
   final String? mark; // Can be null
   final String submissionStatus; // e.g., 'submitted', 'pending'
   final String? submissionDate;
+  final String fileUrl; // homework attachment (খালি হলে download বাটন দেখাবে না)
 
   const Homework({
     required this.id,
@@ -19,6 +20,7 @@ class Homework extends Equatable {
     this.mark,
     required this.submissionStatus,
     this.submissionDate,
+    this.fileUrl = '',
   });
 
   @override
@@ -31,5 +33,6 @@ class Homework extends Equatable {
     mark,
     submissionStatus,
     submissionDate,
+    fileUrl,
   ];
 }

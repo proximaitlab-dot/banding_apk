@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../../../core/widgets/app_drawer.dart';
 import '../../../../../core/i18n/app_lang.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../../../../core/di/injection_container.dart';
 import '../../../../../core/theme/colors.dart';
 import '../../../../../core/widgets/app_bottom_nav.dart';
@@ -121,27 +122,32 @@ class _HwCard extends StatelessWidget {
                 const SizedBox(height: 10),
                 Row(
                   children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 18, vertical: 8),
-                      decoration: BoxDecoration(
-                          gradient: AppColors.buttonGradient,
-                          borderRadius: BorderRadius.circular(10)),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(Icons.download_rounded,
-                              size: 15, color: Colors.white),
-                          SizedBox(width: 6),
-                          Text(tr('download'),
-                              style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w700,
-                                  color: Colors.white)),
-                        ],
+                    if (hw.fileUrl.isNotEmpty) ...[
+                      GestureDetector(
+                        onTap: () => _downloadFile(context, hw.fileUrl),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 18, vertical: 8),
+                          decoration: BoxDecoration(
+                              gradient: AppColors.buttonGradient,
+                              borderRadius: BorderRadius.circular(10)),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(Icons.download_rounded,
+                                  size: 15, color: Colors.white),
+                              SizedBox(width: 6),
+                              Text(tr('download'),
+                                  style: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w700,
+                                      color: Colors.white)),
+                            ],
+                          ),
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 10),
+                      const SizedBox(width: 10),
+                    ],
                     Container(
                       padding: const EdgeInsets.symmetric(
                           horizontal: 10, vertical: 6),
@@ -186,4 +192,22 @@ class _Empty extends StatelessWidget {
           ],
         ),
       );
+}
+
+// হোমওয়ার্ক ফাইল ডাউনলোড — ব্রাউজার/ডাউনলোড ম্যানেজারে খোলে
+Future<void> _downloadFile(BuildContext context, String url) async {
+  final uri = Uri.tryParse(url.trim());
+  if (uri == null) return;
+  try {
+    await launchUrl(uri, mode: LaunchMode.externalApplication);
+  } catch (_) {
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Download failed'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    }
+  }
 }

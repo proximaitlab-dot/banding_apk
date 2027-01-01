@@ -10,7 +10,30 @@ class HomeworkModel extends Homework {
     super.mark,
     required super.submissionStatus,
     super.submissionDate,
+    super.fileUrl,
   });
+
+  static String _extractFileUrl(Map<String, dynamic> json) {
+    for (final k in const [
+      'file',
+      'file_url',
+      'fileUrl',
+      'homework_file',
+      'attachment',
+      'attachment_url',
+      'upload',
+      'upload_path',
+      'document',
+      'file_path',
+      'url',
+    ]) {
+      final v = json[k];
+      if (v != null && v.toString().trim().isNotEmpty) {
+        return v.toString().trim();
+      }
+    }
+    return '';
+  }
 
   factory HomeworkModel.fromJson(Map<String, dynamic> json) {
     // Check submissions to determine status
@@ -43,6 +66,7 @@ class HomeworkModel extends Homework {
       mark: obtainedMark,
       submissionStatus: status,
       submissionDate: subDate,
+      fileUrl: _extractFileUrl(json),
     );
   }
 
