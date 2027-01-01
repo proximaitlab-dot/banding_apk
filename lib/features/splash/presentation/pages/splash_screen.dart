@@ -93,8 +93,11 @@ class _SplashScreenState extends State<SplashScreen> {
                       Container(
                         width: double.infinity,
                         color: Colors.white,
-                        padding: const EdgeInsets.only(
-                            top: 14, bottom: 22, left: 16, right: 16),
+                        padding: EdgeInsets.only(
+                            top: 16,
+                            bottom: 16 + MediaQuery.of(context).padding.bottom,
+                            left: 16,
+                            right: 16),
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
