@@ -10,6 +10,39 @@ abstract class AttendanceRemoteDataSource {
   });
 }
 
+/// API রেসপন্স যেকোনো আকারে (List, nested Map, বা date/id দিয়ে keyed Map)
+/// থাকলেও attendance record-এর List বের করে আনে।
+List<dynamic> _extractRecords(dynamic d) {
+  if (d is List) return d;
+  if (d is Map) {
+    for (final k in const [
+      'attendanceRecords',
+      'records',
+      'attendances',
+      'attendance',
+      'data',
+      'list',
+      'items',
+      'result',
+    ]) {
+      final v = d[k];
+      if (v is List) return v;
+      if (v is Map) {
+        final r = _extractRecords(v);
+        if (r.isNotEmpty) return r;
+      }
+    }
+    // যেকোনো List-value যার আইটেম Map
+    for (final v in d.values) {
+      if (v is List && (v.isEmpty || v.first is Map)) return v;
+    }
+    // date/id দিয়ে keyed Map → শুধু Map-value গুলো নাও
+    final vals = d.values.whereType<Map>().toList();
+    if (vals.isNotEmpty) return vals;
+  }
+  return [];
+}
+
 class AttendanceRemoteDataSourceImpl implements AttendanceRemoteDataSource {
   final Dio dio;
   final AuthLocalDataSource authLocalDataSource;
@@ -41,17 +74,12 @@ class AttendanceRemoteDataSourceImpl implements AttendanceRemoteDataSource {
 
       if (response.statusCode == 200) {
         if (response.data != null) {
-          final data = response.data;
-
-          if (data is Map && data.containsKey('attendanceRecords')) {
-            final List<dynamic> list = data['attendanceRecords'];
-            return list.map((e) => AttendanceModel.fromJson(e)).toList();
-          } else if (data is Map && data.containsKey('data')) {
-            final List<dynamic> list = data['data'];
-            return list.map((e) => AttendanceModel.fromJson(e)).toList();
-          } else if (data is List) {
-            return data.map((e) => AttendanceModel.fromJson(e)).toList();
-          }
+          final list = _extractRecords(response.data);
+          return list
+              .whereType<Map>()
+              .map((e) =>
+                  AttendanceModel.fromJson(Map<String, dynamic>.from(e)))
+              .toList();
         }
         return [];
       } else {
