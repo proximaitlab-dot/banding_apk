@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../../core/widgets/app_drawer.dart';
+import '../../../../../core/widgets/app_bottom_nav.dart';
 import '../../../../../core/widgets/blue_app_bar.dart';
 
 import '../../domain/entities/subject_mark.dart';
@@ -22,6 +23,7 @@ class SubjectMarkDetailsPage extends StatelessWidget {
       drawer: const AppDrawer(),
       backgroundColor: const Color(0xFFF2F7F6),
       appBar: blueAppBar(context, subject.subjectName),
+      bottomNavigationBar: const AppBottomNav(currentIndex: -1),
       body: Container(
         decoration: const BoxDecoration(
           gradient: LinearGradient(
