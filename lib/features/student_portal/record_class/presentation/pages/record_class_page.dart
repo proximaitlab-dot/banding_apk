@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../../core/widgets/app_drawer.dart';
 import '../../../../../core/i18n/app_lang.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../../core/webview/in_app_viewer_page.dart';
@@ -20,6 +21,7 @@ class RecordClassPage extends StatelessWidget {
     return BlocProvider(
       create: (_) => sl<RecordClassBloc>()..add(LoadRecordClasses()),
       child: Scaffold(
+      drawer: const AppDrawer(),
         backgroundColor: AppColors.background,
         appBar: blueAppBar(context, tr('recorded_class')),
         body: const _RecordClassView(),

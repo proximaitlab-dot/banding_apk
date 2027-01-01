@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../../core/widgets/app_drawer.dart';
 import '../../../../../core/i18n/app_lang.dart';
 import '../../../../../core/widgets/app_bottom_nav.dart';
 import '../../../../../core/widgets/blue_app_bar.dart';
@@ -55,6 +56,7 @@ class StudentProfileView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      drawer: const AppDrawer(),
       bottomNavigationBar: const AppBottomNav(currentIndex: 4),
       backgroundColor: Colors.grey[50],
       appBar: blueAppBar(context, 'My Profile', actions: [

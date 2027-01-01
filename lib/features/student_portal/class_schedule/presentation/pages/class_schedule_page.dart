@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../../core/widgets/app_drawer.dart';
 import '../../../../../core/i18n/app_lang.dart';
 import '../../../../../core/widgets/app_back_button.dart';
 import '../../../../../core/widgets/app_bottom_nav.dart';
@@ -19,6 +20,7 @@ class ClassSchedulePage extends StatelessWidget {
     return BlocProvider(
       create: (_) => sl<ClassScheduleBloc>()..add(GetClassSchedulesEvent()),
       child: Scaffold(
+      drawer: const AppDrawer(),
       bottomNavigationBar: const AppBottomNav(currentIndex: -1),
         backgroundColor: Colors.grey[50],
         appBar: blueAppBar(context, tr('routine')),

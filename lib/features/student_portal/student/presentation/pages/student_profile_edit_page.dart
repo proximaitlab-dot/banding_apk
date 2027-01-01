@@ -1,4 +1,5 @@
 import 'dart:io';
+import '../../../../../core/widgets/app_drawer.dart';
 import '../../../../../core/i18n/app_lang.dart';
 
 import 'package:flutter_image_compress/flutter_image_compress.dart';
@@ -151,6 +152,7 @@ class _StudentProfileEditPageState extends State<StudentProfileEditPage> {
         final saving = _submitted && state is StudentProfileLoading;
 
         return Scaffold(
+      drawer: const AppDrawer(),
           backgroundColor: AppColors.background,
           appBar: blueAppBar(context, tr('edit_profile')),
           bottomNavigationBar: const AppBottomNav(currentIndex: 4),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../../core/widgets/app_drawer.dart';
 import '../../../../../core/i18n/app_lang.dart';
 
 import '../../../../../core/widgets/app_bottom_nav.dart';
@@ -15,6 +16,7 @@ class ResultDetailsPage extends StatelessWidget {
     final visibleComponents = _visibleComponentEntries();
 
     return Scaffold(
+      drawer: const AppDrawer(),
       backgroundColor: const Color(0xFFF7F9FC),
       appBar: blueAppBar(context, tr('result_details')),
       bottomNavigationBar: const AppBottomNav(currentIndex: 1),

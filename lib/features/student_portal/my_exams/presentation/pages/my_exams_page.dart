@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../../core/widgets/app_drawer.dart';
 import '../../../../../core/i18n/app_lang.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -20,6 +21,7 @@ class MyExamsPage extends StatelessWidget {
     return BlocProvider(
       create: (_) => sl<ExamBloc>()..add(LoadMyExams()),
       child: Scaffold(
+      drawer: const AppDrawer(),
         backgroundColor: AppColors.background,
         appBar: blueAppBar(context, tr('online_exam')),
         body: const _ExamsView(),

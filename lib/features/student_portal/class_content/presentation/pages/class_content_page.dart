@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
+import '../../../../../core/widgets/app_drawer.dart';
 import '../../../../../core/i18n/app_lang.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:url_launcher/url_launcher.dart';
 import '../../../../../core/webview/in_app_viewer_page.dart';
 
 import '../../../../../core/di/injection_container.dart';
@@ -21,6 +21,7 @@ class ClassContentPage extends StatelessWidget {
     return BlocProvider(
       create: (_) => sl<ClassContentBloc>()..add(LoadClassContents()),
       child: Scaffold(
+      drawer: const AppDrawer(),
         backgroundColor: AppColors.background,
         appBar: blueAppBar(context, tr('class_content')),
         body: const _ClassContentView(),
@@ -170,32 +171,6 @@ class _ContentCard extends StatelessWidget {
     openInApp(context, item.openUrl, title: 'Class Content');
   }
 
-  // ফাইল ডাউনলোড — ব্রাউজার/ডাউনলোড ম্যানেজারে খুলে সেভ হবে
-  Future<void> _download(BuildContext context) async {
-    if (item.openUrl.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(tr('no_file_open')),
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
-      return;
-    }
-    final uri = Uri.tryParse(item.openUrl.trim());
-    if (uri == null) return;
-    try {
-      await launchUrl(uri, mode: LaunchMode.externalApplication);
-    } catch (_) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Download failed'),
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
-      }
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -290,17 +265,6 @@ class _ContentCard extends StatelessWidget {
                 ],
               ),
             ),
-            if (item.hasFile)
-              IconButton(
-                onPressed: () => _download(context),
-                visualDensity: VisualDensity.compact,
-                tooltip: tr('download'),
-                icon: const Icon(
-                  Icons.download_rounded,
-                  color: AppColors.primary,
-                  size: 24,
-                ),
-              ),
           ],
         ),
       ),

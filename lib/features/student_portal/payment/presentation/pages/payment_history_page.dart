@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../../core/widgets/app_drawer.dart';
 import '../../../../../core/i18n/app_lang.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../../core/di/injection_container.dart';
@@ -18,6 +19,7 @@ class PaymentHistoryPage extends StatelessWidget {
     return BlocProvider(
       create: (_) => sl<PaymentBloc>()..add(GetPaymentHistoryEvent()),
       child: Scaffold(
+      drawer: const AppDrawer(),
         backgroundColor: AppColors.background,
         appBar: blueAppBar(context, tr('payment')),
         bottomNavigationBar: const AppBottomNav(currentIndex: 2),

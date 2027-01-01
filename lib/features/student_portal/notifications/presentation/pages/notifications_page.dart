@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../../core/widgets/app_drawer.dart';
 import '../../../../../core/i18n/app_lang.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -20,6 +21,7 @@ class NotificationsPage extends StatelessWidget {
     return BlocProvider(
       create: (_) => sl<NotificationBloc>()..add(LoadNotifications()),
       child: Scaffold(
+      drawer: const AppDrawer(),
         backgroundColor: AppColors.background,
         appBar: blueAppBar(context, tr('notices')),
         bottomNavigationBar: const AppBottomNav(currentIndex: -1),

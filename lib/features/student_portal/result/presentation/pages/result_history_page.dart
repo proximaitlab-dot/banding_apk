@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../../core/widgets/app_drawer.dart';
 import '../../../../../core/i18n/app_lang.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../../core/di/injection_container.dart';
@@ -21,6 +22,7 @@ class ResultHistoryPage extends StatelessWidget {
       create: (_) => sl<ResultBloc>()
         ..add(GetResultHistoryEvent(month: now.month, year: now.year)),
       child: Scaffold(
+      drawer: const AppDrawer(),
         backgroundColor: AppColors.background,
         appBar: blueAppBar(context, tr('exam_result')),
         bottomNavigationBar: const AppBottomNav(currentIndex: 1),

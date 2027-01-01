@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../../core/widgets/app_drawer.dart';
 import '../../../../../core/i18n/app_lang.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -67,6 +68,7 @@ class _ClassTaskReportPageState extends State<ClassTaskReportPage> {
     return BlocProvider<TaskReportBloc>.value(
       value: _taskReportBloc,
       child: Scaffold(
+      drawer: const AppDrawer(),
         backgroundColor: AppColors.background,
         appBar: blueAppBar(context, tr('class_task_report')),
         bottomNavigationBar: const AppBottomNav(currentIndex: -1),
