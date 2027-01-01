@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../../core/widgets/app_error_view.dart';
 import '../../../../../core/widgets/app_drawer.dart';
 import '../../../../../core/i18n/app_lang.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -64,7 +65,7 @@ class _ExamsView extends StatelessWidget {
               if (state is ExamLoading || state is ExamInitial) {
                 return const Center(child: CircularProgressIndicator());
               }
-              if (state is ExamError) return _errorView(context, state.message);
+              if (state is ExamError) return AppErrorView(message: state.message, onRetry: () => context.read<ExamBloc>().add(LoadMyExams()));
               if (state is ExamLoaded) {
                 if (state.exams.isEmpty) return _emptyView();
                 return RefreshIndicator(

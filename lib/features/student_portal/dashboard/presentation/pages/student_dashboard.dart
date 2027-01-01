@@ -17,6 +17,7 @@ import '../../../student/presentation/bloc/student_dashboard_state.dart';
 import '../../../../../core/branding/app_branding.dart';
 import '../../../../../core/di/injection_container.dart';
 import '../../../../../core/i18n/app_lang.dart';
+import '../../../../../core/widgets/app_error_view.dart';
 
 class StudentDashboard extends StatelessWidget {
   const StudentDashboard({super.key});
@@ -660,31 +661,11 @@ class _ErrorView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(Icons.error_outline_rounded,
-                color: AppColors.danger, size: 56),
-            const SizedBox(height: 14),
-            Text(
-              message,
-              textAlign: TextAlign.center,
-              style: const TextStyle(color: AppColors.muted),
-            ),
-            const SizedBox(height: 18),
-            ElevatedButton.icon(
-              onPressed: () => context
-                  .read<StudentDashboardBloc>()
-                  .add(LoadStudentDashboardData()),
-              icon: const Icon(Icons.refresh_rounded),
-              label: Text(tr('try_again')),
-            ),
-          ],
-        ),
-      ),
+    return AppErrorView(
+      message: message,
+      onRetry: () => context
+          .read<StudentDashboardBloc>()
+          .add(LoadStudentDashboardData()),
     );
   }
 }

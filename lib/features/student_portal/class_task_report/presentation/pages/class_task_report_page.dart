@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../../core/widgets/app_error_view.dart';
 import '../../../../../core/widgets/app_drawer.dart';
 import '../../../../../core/i18n/app_lang.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -92,7 +93,7 @@ class _ClassTaskReportPageState extends State<ClassTaskReportPage> {
                     );
                   }
                   if (state is TaskReportError) {
-                    return _buildErrorState(context, state.message);
+                    return AppErrorView(message: state.message, onRetry: _loadTaskReport);
                   }
                   return const SizedBox.shrink();
                 },

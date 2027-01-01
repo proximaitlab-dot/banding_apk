@@ -67,6 +67,8 @@ const Map<String, Map<String, String>> _dict = {
     'profile_page': 'প্রোফাইল পেজ',
     // common
     'try_again': 'আবার চেষ্টা করুন',
+    'load_failed': 'লোড করা যায়নি',
+    'try_later': 'একটু পরে আবার চেষ্টা করুন',
     'retry': 'পুনরায়',
     'cancel': 'বাতিল',
     'save': 'সেভ',
@@ -145,6 +147,8 @@ const Map<String, Map<String, String>> _dict = {
     'student_profile': 'Student Profile',
     'profile_page': 'Profile Page',
     'try_again': 'Try Again',
+    'load_failed': "Couldn't load",
+    'try_later': 'Please try again in a moment',
     'retry': 'Retry',
     'cancel': 'Cancel',
     'save': 'Save',

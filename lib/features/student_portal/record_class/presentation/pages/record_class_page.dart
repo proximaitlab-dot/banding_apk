@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../../core/widgets/app_error_view.dart';
 import '../../../../../core/widgets/app_drawer.dart';
 import '../../../../../core/i18n/app_lang.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -42,7 +43,7 @@ class _RecordClassView extends StatelessWidget {
           return const Center(child: CircularProgressIndicator());
         }
         if (state is RecordClassError) {
-          return _errorView(context, state.message);
+          return AppErrorView(message: state.message, onRetry: () => context.read<RecordClassBloc>().add(LoadRecordClasses()));
         }
         if (state is RecordClassLoaded) {
           if (state.classes.isEmpty) {

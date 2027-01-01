@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../../core/widgets/app_error_view.dart';
 import '../../../../../core/widgets/app_drawer.dart';
 import '../../../../../core/i18n/app_lang.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -53,7 +54,7 @@ class _NoticesView extends StatelessWidget {
                 return const Center(child: CircularProgressIndicator());
               }
               if (state is NotificationError) {
-                return _error(context, state.message);
+                return AppErrorView(message: state.message, onRetry: () => context.read<NotificationBloc>().add(LoadNotifications()));
               }
               if (state is NotificationLoaded) {
                 if (state.items.isEmpty) return _empty();
