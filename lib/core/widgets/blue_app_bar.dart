@@ -1,19 +1,24 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/student_portal/notifications/presentation/bloc/notification_bloc.dart';
+import '../../features/student_portal/notifications/presentation/bloc/notification_event.dart';
+import '../../features/student_portal/notifications/presentation/bloc/notification_state.dart';
 import '../branding/app_branding.dart';
 import '../constants/student_route_list.dart';
+import '../di/injection_container.dart';
 import '../theme/colors.dart';
 
 /// সব পেজে হোমের মতো একই নীল header:
-///  বাঁয়ে ☰ menu (drawer খোলে) · অ্যাপের নাম · ডানে 🔔 bell (notifications)।
+///  বাঁয়ে ☰ menu (drawer খোলে) · অ্যাপের নাম · ডানে 🔔 bell (unread badge সহ)।
 /// (menu কাজ করতে Scaffold-এ `drawer: const AppDrawer()` থাকতে হবে।)
 PreferredSizeWidget blueAppBar(
   BuildContext context,
   String title, {
   List<Widget>? actions,
-  bool showBack = true, // পিছিয়ে-সামঞ্জস্যের জন্য রাখা
+  bool showBack = true,
 }) {
   return AppBar(
     backgroundColor: AppColors.primary,
@@ -47,14 +52,63 @@ PreferredSizeWidget blueAppBar(
     ),
     actions: [
       ...?actions,
-      Builder(
-        builder: (ctx) => IconButton(
-          icon: const Icon(Icons.notifications_rounded, color: Colors.white),
-          onPressed: () =>
-              ctx.push(StudentRouteList.notifications.route),
-        ),
-      ),
+      const _NotificationBell(),
       const SizedBox(width: 4),
     ],
   );
+}
+
+/// হোমের মতো bell — unread notification count badge দেখায়, ০ হলে লুকায়।
+class _NotificationBell extends StatelessWidget {
+  const _NotificationBell();
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (_) => sl<NotificationBloc>()..add(LoadNotifications()),
+      child: BlocBuilder<NotificationBloc, NotificationState>(
+        builder: (ctx, state) {
+          int count = 0;
+          if (state is NotificationLoaded) {
+            count = state.items.where((e) => !e.isRead).length;
+          }
+          return Stack(
+            clipBehavior: Clip.none,
+            children: [
+              IconButton(
+                icon: const Icon(Icons.notifications_rounded,
+                    color: Colors.white),
+                onPressed: () =>
+                    ctx.push(StudentRouteList.notifications.route),
+              ),
+              if (count > 0)
+                Positioned(
+                  right: 6,
+                  top: 6,
+                  child: Container(
+                    padding: const EdgeInsets.all(4),
+                    decoration: const BoxDecoration(
+                      color: AppColors.danger,
+                      shape: BoxShape.circle,
+                    ),
+                    constraints:
+                        const BoxConstraints(minWidth: 16, minHeight: 16),
+                    child: Text(
+                      count > 99 ? '99+' : '$count',
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 9,
+                        fontWeight: FontWeight.w800,
+                        height: 1,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          );
+        },
+      ),
+    );
+  }
 }
