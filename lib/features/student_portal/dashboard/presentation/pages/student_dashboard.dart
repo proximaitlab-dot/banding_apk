@@ -9,6 +9,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../auth/presentation/bloc/login_bloc.dart';
 import '../../../class_schedule/domain/entities/class_schedule.dart';
 import '../../../homework/domain/entities/homework.dart';
+import '../../../student/domain/entities/student_dashboard_data.dart';
 import '../../../notifications/presentation/bloc/notification_bloc.dart';
 import '../../../notifications/presentation/bloc/notification_event.dart';
 import '../../../notifications/presentation/bloc/notification_state.dart';
@@ -88,6 +89,9 @@ class StudentDashboardView extends StatelessWidget {
                           _grid(context),
                           _todaySection(context, data.todayClasses),
                           _homeworkSection(context, data.homeworks),
+                          _batchesSection(context, data.batches),
+                          _paymentsSection(context, data.payments),
+                          const SizedBox(height: 4),
                         ],
                       ),
                     ),
@@ -362,6 +366,136 @@ Widget _sectionHeader(String title, VoidCallback onSeeAll) {
       ],
     );
   }
+
+// ---------------- My Batches section ----------------
+Widget _batchesSection(BuildContext context, List<Batch> batches) {
+  if (batches.isEmpty) return const SizedBox.shrink();
+  final show = batches.take(4).toList();
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      _sectionHeader(tr('my_batches'), () {}),
+      ...show.map((b) => Container(
+            margin: const EdgeInsets.only(bottom: 10),
+            padding: const EdgeInsets.all(13),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: AppColors.line),
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: 42,
+                  height: 42,
+                  decoration: BoxDecoration(
+                      color: AppColors.primary.withOpacity(0.12),
+                      borderRadius: BorderRadius.circular(11)),
+                  child: const Icon(Icons.groups_rounded,
+                      color: AppColors.primary, size: 22),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(b.batchName ?? 'Batch',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.ink)),
+                      if ((b.className ?? '').isNotEmpty) ...[
+                        const SizedBox(height: 2),
+                        Text(b.className!,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                                fontSize: 11.5, color: AppColors.muted)),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          )),
+    ],
+  );
+}
+
+// ---------------- Recent Payments section ----------------
+Widget _paymentsSection(BuildContext context, List<Payment> payments) {
+  if (payments.isEmpty) return const SizedBox.shrink();
+  final show = payments.take(3).toList();
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      _sectionHeader(tr('recent_payments'),
+          () => context.push(StudentRouteList.payment_history.route)),
+      ...show.map((p) {
+        final paid = p.transectionStatus.toLowerCase().contains('paid') ||
+            p.transectionStatus.toLowerCase().contains('success') ||
+            p.transectionStatus.toLowerCase().contains('complete');
+        final date = p.paymentDate ?? p.createdAt ?? '';
+        return Container(
+          margin: const EdgeInsets.only(bottom: 10),
+          padding: const EdgeInsets.all(13),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: AppColors.line),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 42,
+                height: 42,
+                decoration: BoxDecoration(
+                    color: AppColors.green.withOpacity(0.12),
+                    borderRadius: BorderRadius.circular(11)),
+                child: const Icon(Icons.account_balance_wallet_rounded,
+                    color: AppColors.green, size: 21),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('৳ ${p.amount ?? '0'}',
+                        style: const TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w800,
+                            color: AppColors.ink)),
+                    if (date.isNotEmpty) ...[
+                      const SizedBox(height: 2),
+                      Text(date.split('T').first,
+                          style: const TextStyle(
+                              fontSize: 11.5, color: AppColors.muted)),
+                    ],
+                  ],
+                ),
+              ),
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+                decoration: BoxDecoration(
+                    color: (paid ? AppColors.green : AppColors.orange)
+                        .withOpacity(0.12),
+                    borderRadius: BorderRadius.circular(8)),
+                child: Text(paid ? tr('paid') : p.transectionStatus,
+                    style: TextStyle(
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w800,
+                        color: paid ? AppColors.green : AppColors.orange)),
+              ),
+            ],
+          ),
+        );
+      }),
+    ],
+  );
+}
 
 // ---------------- Top bar (fixed) ----------------
 class _TopBar extends StatelessWidget {
