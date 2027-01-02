@@ -10,4 +10,7 @@ abstract class PaymentRemoteDataSource {
     required String transactionId,
     String paymentMethod,
   });
+
+  /// institute-এর পেমেন্ট তথ্য (bKash নম্বর + charge %)।
+  Future<(String, double)> getPaymentConfig();
 }

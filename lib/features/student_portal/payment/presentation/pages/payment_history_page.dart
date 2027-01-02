@@ -92,9 +92,17 @@ class _PaymentView extends StatelessWidget {
   }
 
   // একটা নির্দিষ্ট ফি bKash দিয়ে পরিশোধের প্রমাণ জমা দেওয়ার modal (web-এর মতো)
-  void _showFeePayment(BuildContext context, Payment p) {
-    const String bkashNumber = '01833868263'; // Merchant number
-    const double chargePct = 1.5;
+  // bKash নম্বর institute-এর নিজের (API থেকে আসে)।
+  void _showFeePayment(BuildContext context, Payment p) async {
+    String bkashNumber = '';
+    double chargePct = 1.5;
+    try {
+      final cfg = await sl<PaymentRemoteDataSource>().getPaymentConfig();
+      bkashNumber = cfg.$1;
+      chargePct = cfg.$2;
+    } catch (_) {}
+    if (!context.mounted) return;
+
     final double amount = double.tryParse(p.amount.replaceAll(',', '')) ?? 0;
     final double payable = amount * (1 + chargePct / 100);
     final senderCtrl = TextEditingController();
@@ -190,25 +198,26 @@ class _PaymentView extends StatelessWidget {
                                   color: AppColors.ink)),
                           Row(
                             children: [
-                              const Text(bkashNumber,
-                                  style: TextStyle(
+                              Text(bkashNumber.isEmpty ? '—' : bkashNumber,
+                                  style: const TextStyle(
                                       fontSize: 15,
                                       fontWeight: FontWeight.w800,
                                       color: AppColors.pink)),
                               const SizedBox(width: 6),
-                              GestureDetector(
-                                onTap: () {
-                                  Clipboard.setData(
-                                      const ClipboardData(text: bkashNumber));
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
-                                        content: Text('Number copied'),
-                                        behavior: SnackBarBehavior.floating),
-                                  );
-                                },
-                                child: const Icon(Icons.copy_rounded,
-                                    size: 17, color: AppColors.primary),
-                              ),
+                              if (bkashNumber.isNotEmpty)
+                                GestureDetector(
+                                  onTap: () {
+                                    Clipboard.setData(
+                                        ClipboardData(text: bkashNumber));
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(
+                                          content: Text('Number copied'),
+                                          behavior: SnackBarBehavior.floating),
+                                    );
+                                  },
+                                  child: const Icon(Icons.copy_rounded,
+                                      size: 17, color: AppColors.primary),
+                                ),
                             ],
                           ),
                         ],

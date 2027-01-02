@@ -95,4 +95,30 @@ class PaymentRemoteDataSourceImpl implements PaymentRemoteDataSource {
       throw ServerException(message: e.toString());
     }
   }
+
+  @override
+  Future<(String, double)> getPaymentConfig() async {
+    try {
+      final token = await authLocalDataSource.getLastToken();
+      final response = await dio.get(
+        'v1/student/payment-config',
+        options: Options(
+          headers: {
+            'Authorization': 'Bearer $token',
+            'Accept': 'application/json',
+          },
+        ),
+      );
+      final data = response.data;
+      if (response.statusCode == 200 && data is Map) {
+        final number = (data['bkash_number'] ?? '').toString();
+        final charge =
+            double.tryParse((data['charge_percent'] ?? '1.5').toString()) ?? 1.5;
+        return (number, charge);
+      }
+      return ('', 1.5);
+    } catch (_) {
+      return ('', 1.5);
+    }
+  }
 }
