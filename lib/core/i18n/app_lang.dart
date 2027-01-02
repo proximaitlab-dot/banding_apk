@@ -44,6 +44,8 @@ const Map<String, Map<String, String>> _dict = {
     'student_portal': 'স্টুডেন্ট পোর্টাল',
     // grid
     'my_courses': 'আমার কোর্স',
+    'admit_card': 'এডমিট কার্ড',
+    'no_admit_card': 'কোনো এডমিট কার্ড নেই',
     'recorded': 'রেকর্ডেড',
     'results': 'রেজাল্ট',
     'notices': 'নোটিশ',
@@ -130,6 +132,8 @@ const Map<String, Map<String, String>> _dict = {
     'attend_short': 'Attendance',
     'student_portal': 'Student Portal',
     'my_courses': 'My Courses',
+    'admit_card': 'Admit Card',
+    'no_admit_card': 'No admit card available',
     'recorded': 'Recorded',
     'results': 'Results',
     'notices': 'Notices',

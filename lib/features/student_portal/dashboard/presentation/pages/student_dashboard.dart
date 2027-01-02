@@ -110,8 +110,8 @@ class StudentDashboardView extends StatelessWidget {
     final items = <_Tile>[
       _Tile(tr('live_class'), Icons.play_circle_fill_rounded, AppColors.primary,
           () => context.push(StudentRouteList.live_class.route)),
-      _Tile(tr('my_courses'), Icons.menu_book_rounded, AppColors.primary,
-          () => context.push(StudentRouteList.my_courses.route)),
+      _Tile(tr('admit_card'), Icons.badge_rounded, AppColors.primary,
+          () => context.push(StudentRouteList.admit_card.route)),
       _Tile(tr('recorded'), Icons.play_circle_outline_rounded, AppColors.teal,
           () => context.push(StudentRouteList.record_class.route)),
       _Tile(tr('attendance'), Icons.event_available_rounded, AppColors.primary,

@@ -24,6 +24,7 @@ import 'features/student_portal/class_content/presentation/pages/class_content_p
 import 'features/student_portal/my_exams/presentation/pages/my_exams_page.dart';
 import 'features/student_portal/notifications/presentation/pages/notifications_page.dart';
 import 'features/student_portal/my_courses/presentation/pages/my_courses_page.dart';
+import 'features/student_portal/admit_card/presentation/pages/admit_card_page.dart';
 import 'features/student_portal/settings/presentation/pages/settings_page.dart';
 import 'features/student_portal/result/presentation/pages/result_history_page.dart';
 import 'features/student_portal/student/presentation/pages/student_profile_page.dart';
@@ -107,6 +108,8 @@ class StudentRoutes {
         StudentRouteList.notifications.route, (_) => const NotificationsPage()),
     _route(StudentRouteList.my_courses.name, StudentRouteList.my_courses.route,
         (_) => const MyCoursesPage()),
+    _route(StudentRouteList.admit_card.name, StudentRouteList.admit_card.route,
+        (_) => const AdmitCardPage()),
     _route(StudentRouteList.settings.name, StudentRouteList.settings.route,
         (_) => const SettingsPage()),
     _route(StudentRouteList.result_history.name,

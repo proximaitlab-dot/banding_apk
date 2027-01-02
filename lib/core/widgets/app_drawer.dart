@@ -49,6 +49,8 @@ class AppDrawer extends StatelessWidget {
                       AppColors.green, () => context.go(StudentRouteList.attendance_history.route)),
                   _item(context, Icons.assignment_turned_in_rounded, tr('result'),
                       AppColors.purple, () => context.go(StudentRouteList.result_history.route)),
+                  _item(context, Icons.badge_rounded, tr('admit_card'),
+                      AppColors.teal, () => context.go(StudentRouteList.admit_card.route)),
                   _item(context, Icons.menu_book_rounded, tr('homework'),
                       AppColors.pink, () => context.go(StudentRouteList.homework_history.route)),
                   _item(context, Icons.fact_check_rounded, tr('task_report'),
