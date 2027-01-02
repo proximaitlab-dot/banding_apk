@@ -50,4 +50,49 @@ class PaymentRemoteDataSourceImpl implements PaymentRemoteDataSource {
       throw ServerException(message: e.toString());
     }
   }
+
+  @override
+  Future<String> submitFeePayment({
+    required dynamic feeId,
+    required String senderNumber,
+    required String transactionId,
+    String paymentMethod = 'bKash',
+  }) async {
+    try {
+      final token = await authLocalDataSource.getLastToken();
+      final response = await dio.post(
+        'v1/student/fee-payment',
+        data: {
+          'fee_id': feeId,
+          'sender_number': senderNumber,
+          'transaction_id': transactionId,
+          'payment_method': paymentMethod,
+        },
+        options: Options(
+          headers: {
+            'Authorization': 'Bearer $token',
+            'Accept': 'application/json',
+          },
+        ),
+      );
+      final data = response.data;
+      if (response.statusCode == 200 &&
+          data is Map &&
+          (data['success'] == true)) {
+        return (data['message'] ?? 'Payment submitted').toString();
+      }
+      throw ServerException(
+        message: (data is Map ? data['message'] : null) ?? 'Submission failed',
+      );
+    } on DioException catch (e) {
+      throw ServerException(
+        message: e.response?.data is Map
+            ? (e.response?.data['message'] ?? 'Submission failed')
+            : (e.message ?? 'Submission failed'),
+        statusCode: e.response?.statusCode,
+      );
+    } catch (e) {
+      throw ServerException(message: e.toString());
+    }
+  }
 }

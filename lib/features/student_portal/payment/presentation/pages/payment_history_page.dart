@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../../../../../core/widgets/app_drawer.dart';
 import '../../../../../core/i18n/app_lang.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../../core/di/injection_container.dart';
+import '../../data/datasources/data_source_interface.dart';
 import '../../../../../core/theme/colors.dart';
 import '../../../../../core/widgets/app_bottom_nav.dart';
 import '../../../../../core/widgets/blue_app_bar.dart';
@@ -78,7 +80,7 @@ class _PaymentView extends StatelessWidget {
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                   itemCount: state.paymentList.length,
                   separatorBuilder: (_, __) => const SizedBox(height: 10),
-                  itemBuilder: (_, i) => _txRow(state.paymentList[i]),
+                  itemBuilder: (_, i) => _txRow(context, state.paymentList[i]),
                 );
               }
               return const SizedBox.shrink();
@@ -88,6 +90,267 @@ class _PaymentView extends StatelessWidget {
       ],
     );
   }
+
+  // একটা নির্দিষ্ট ফি bKash দিয়ে পরিশোধের প্রমাণ জমা দেওয়ার modal (web-এর মতো)
+  void _showFeePayment(BuildContext context, Payment p) {
+    const String bkashNumber = '01833868263'; // Merchant number
+    const double chargePct = 1.5;
+    final double amount = double.tryParse(p.amount.replaceAll(',', '')) ?? 0;
+    final double payable = amount * (1 + chargePct / 100);
+    final senderCtrl = TextEditingController();
+    final trxCtrl = TextEditingController();
+    bool submitting = false;
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+      ),
+      builder: (sheetCtx) => StatefulBuilder(
+        builder: (sheetCtx, setSheet) => Padding(
+          padding: EdgeInsets.only(
+            left: 18,
+            right: 18,
+            top: 16,
+            bottom: 16 + MediaQuery.of(sheetCtx).viewInsets.bottom,
+          ),
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Center(
+                  child: Container(
+                    width: 42,
+                    height: 5,
+                    decoration: BoxDecoration(
+                        color: AppColors.line,
+                        borderRadius: BorderRadius.circular(3)),
+                  ),
+                ),
+                const SizedBox(height: 14),
+                Text('Fee Payment',
+                    style: const TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.ink)),
+                const SizedBox(height: 2),
+                Text(
+                  [p.category, if (p.date.isNotEmpty) p.date]
+                      .where((e) => e.isNotEmpty)
+                      .join(' • '),
+                  style:
+                      const TextStyle(fontSize: 12, color: AppColors.muted),
+                ),
+                const SizedBox(height: 14),
+                // Amount
+                Container(
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: AppColors.green.withOpacity(0.08),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text('Amount to pay',
+                          style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.ink)),
+                      Text('৳ ${p.amount}',
+                          style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w800,
+                              color: AppColors.green)),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 16),
+                // bKash number
+                Container(
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: AppColors.pink.withOpacity(0.4)),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          const Text('bKash (Merchant)',
+                              style: TextStyle(
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.ink)),
+                          Row(
+                            children: [
+                              const Text(bkashNumber,
+                                  style: TextStyle(
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w800,
+                                      color: AppColors.pink)),
+                              const SizedBox(width: 6),
+                              GestureDetector(
+                                onTap: () {
+                                  Clipboard.setData(
+                                      const ClipboardData(text: bkashNumber));
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(
+                                        content: Text('Number copied'),
+                                        behavior: SnackBarBehavior.floating),
+                                  );
+                                },
+                                child: const Icon(Icons.copy_rounded,
+                                    size: 17, color: AppColors.primary),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        'এই নম্বরে ৳ ${payable.toStringAsFixed(0)} (incl. ${chargePct.toStringAsFixed(1)}% charge) পাঠিয়ে, নিচে Transaction ID দিন।',
+                        style: const TextStyle(
+                            fontSize: 11.5, color: AppColors.muted, height: 1.4),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 16),
+                const Text('Sender Number *',
+                    style: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.ink)),
+                const SizedBox(height: 6),
+                TextField(
+                  controller: senderCtrl,
+                  keyboardType: TextInputType.phone,
+                  decoration: _fieldDecoration('যে নম্বর থেকে টাকা পাঠিয়েছেন'),
+                ),
+                const SizedBox(height: 12),
+                const Text('Transaction ID (TrxID) *',
+                    style: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.ink)),
+                const SizedBox(height: 6),
+                TextField(
+                  controller: trxCtrl,
+                  textCapitalization: TextCapitalization.characters,
+                  decoration: _fieldDecoration('E.G. BKX892N10'),
+                ),
+                const SizedBox(height: 18),
+                SizedBox(
+                  width: double.infinity,
+                  height: 50,
+                  child: ElevatedButton(
+                    onPressed: submitting
+                        ? null
+                        : () async {
+                            final sender = senderCtrl.text.trim();
+                            final trx = trxCtrl.text.trim();
+                            if (sender.isEmpty || trx.isEmpty) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                    content: Text(
+                                        'Sender number ও Transaction ID দিন'),
+                                    behavior: SnackBarBehavior.floating),
+                              );
+                              return;
+                            }
+                            setSheet(() => submitting = true);
+                            try {
+                              final msg = await sl<PaymentRemoteDataSource>()
+                                  .submitFeePayment(
+                                feeId: p.id,
+                                senderNumber: sender,
+                                transactionId: trx,
+                              );
+                              if (sheetCtx.mounted) Navigator.pop(sheetCtx);
+                              if (context.mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                      content: Text(msg),
+                                      behavior: SnackBarBehavior.floating),
+                                );
+                                context
+                                    .read<PaymentBloc>()
+                                    .add(GetPaymentHistoryEvent());
+                              }
+                            } catch (e) {
+                              setSheet(() => submitting = false);
+                              if (context.mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                      content: Text(
+                                          e.toString().replaceAll('Exception: ', '')),
+                                      behavior: SnackBarBehavior.floating),
+                                );
+                              }
+                            }
+                          },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.green,
+                      foregroundColor: Colors.white,
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14)),
+                    ),
+                    child: submitting
+                        ? const SizedBox(
+                            width: 22,
+                            height: 22,
+                            child: CircularProgressIndicator(
+                                strokeWidth: 2.4,
+                                valueColor:
+                                    AlwaysStoppedAnimation(Colors.white)))
+                        : const Text('Submit Payment',
+                            style: TextStyle(
+                                fontSize: 15, fontWeight: FontWeight.w800)),
+                  ),
+                ),
+                const SizedBox(height: 6),
+                const Center(
+                  child: Text(
+                    'Institute Transaction ID verify করে Paid করবে।',
+                    style: TextStyle(fontSize: 11, color: AppColors.muted),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  InputDecoration _fieldDecoration(String hint) => InputDecoration(
+        hintText: hint,
+        hintStyle: const TextStyle(fontSize: 13, color: AppColors.muted),
+        filled: true,
+        fillColor: AppColors.background,
+        contentPadding:
+            const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: AppColors.line),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: AppColors.line),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: AppColors.primary),
+        ),
+      );
 
   void _showAddMoney(BuildContext context) {
     final methods = [
@@ -230,7 +493,7 @@ class _PaymentView extends StatelessWidget {
         ),
       );
 
-  Widget _txRow(Payment p) {
+  Widget _txRow(BuildContext context, Payment p) {
     final paid = p.status.toLowerCase().contains('paid') ||
         p.status.toLowerCase().contains('success') ||
         p.status.toLowerCase().contains('complete');
@@ -271,9 +534,36 @@ class _PaymentView extends StatelessWidget {
               ],
             ),
           ),
-          Text('৳ ${p.amount}',
-              style: TextStyle(
-                  fontSize: 13.5, fontWeight: FontWeight.w800, color: color)),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text('৳ ${p.amount}',
+                  style: TextStyle(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w800,
+                      color: color)),
+              if (!paid) ...[
+                const SizedBox(height: 6),
+                GestureDetector(
+                  onTap: () => _showFeePayment(context, p),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 14, vertical: 6),
+                    decoration: BoxDecoration(
+                      gradient: AppColors.buttonGradient,
+                      borderRadius: BorderRadius.circular(9),
+                    ),
+                    child: const Text('Pay Now',
+                        style: TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w800,
+                            color: Colors.white)),
+                  ),
+                ),
+              ],
+            ],
+          ),
         ],
       ),
     );
