@@ -328,34 +328,6 @@ class ProfessionalFooter extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Text(
-              "প্রযুক্তি সহযোগিতায়",
-              style: TextStyle(fontSize: 12.5, color: AppColors.muted),
-            ),
-            const SizedBox(width: 6),
-            Text(
-              AppBranding.techProvider,
-              style: TextStyle(
-                fontSize: 13.5,
-                fontWeight: FontWeight.w800,
-                color: AppColors.primary,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 9),
-        Container(
-          width: 46,
-          height: 2,
-          decoration: BoxDecoration(
-            color: AppColors.line,
-            borderRadius: BorderRadius.circular(2),
-          ),
-        ),
-        const SizedBox(height: 9),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
             Text(
               "DEVELOPED BY",
               style: TextStyle(
